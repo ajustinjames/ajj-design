@@ -6,6 +6,7 @@ A multi-system design platform. Each design system ships as a pair of npm packag
 |---|---|---|
 | `hardline` | Industrial material: hard-cast shadows, 0px corners, no gradients | `hl-*` |
 | `glassline` | Liquid glass: translucent blurred surfaces, rounded geometry, specular highlights | `gl-*` |
+| `inkline` | Editorial print: serif type, hairline and double rules, small caps, paper and ink | `il-*` |
 
 Live Storybook: https://ajustinjames.github.io/ajj-design/
 
@@ -18,6 +19,15 @@ Live Storybook: https://ajustinjames.github.io/ajj-design/
 - **Fonts:** Inter for UI, JetBrains Mono for technical/status/metadata
 - No third-party UI libraries (headless primitives only)
 
+## Inkline Design Principles
+
+- **Type leads** — hierarchy from a serif type scale (Source Serif 4), not color or elevation
+- **Rules, not shadows** — hairline, heavy and double rules. No shadows, blur or gradients
+- **Square corners** — `0px` radii; radios are the one round control
+- **Small caps** for labels and metadata; old-style figures in text, lining tabular figures in data
+- **Paper and ink:** `#F7F3EA` paper, `#1C1A17` ink, one oxblood accent `#8C1C2B`; dark mode is warm ink paper
+- **Measured motion** — short fades only, off under `prefers-reduced-motion`
+
 ## Packages
 
 | Package | Name | Purpose |
@@ -26,6 +36,8 @@ Live Storybook: https://ajustinjames.github.io/ajj-design/
 | `packages/hardline-components` | `@ajustinjames/hardline-components` | Lit Web Components consuming token CSS vars |
 | `packages/glassline-tokens` | `@ajustinjames/glassline-tokens` | `tokens.json` -> Style Dictionary -> `dist/web/tokens.css` |
 | `packages/glassline-components` | `@ajustinjames/glassline-components` | Lit Web Components consuming token CSS vars |
+| `packages/inkline-tokens` | `@ajustinjames/inkline-tokens` | `tokens.json` -> Style Dictionary -> `dist/web/tokens.css` |
+| `packages/inkline-components` | `@ajustinjames/inkline-components` | Lit Web Components consuming token CSS vars |
 
 Install a system's tokens and components together; they are always released at the same version:
 
@@ -165,7 +177,7 @@ All components extend `LitElement`. Properties that affect style use `reflect: t
 ## Releases
 
 - **Changelog:** [GitHub Releases](https://github.com/ajustinjames/ajj-design/releases). Each system is tagged `<system>-v<version>` (for example `hardline-v0.2.0`), and its release notes list only the changes to that system. There is no `CHANGELOG.md`.
-- **Versioning:** strict [semver](https://semver.org). Element tags, attributes, slots, parts, events, CSS custom properties (`--hl-*`, `--gl-*`) and package export paths are public API, so removing or renaming any of them is a major release. See [Versioning policy](AGENTS.md#versioning-policy) for the full rules.
+- **Versioning:** strict [semver](https://semver.org). Element tags, attributes, slots, parts, events, CSS custom properties (`--hl-*`, `--gl-*`, `--il-*`) and package export paths are public API, so removing or renaming any of them is a major release. See [Versioning policy](AGENTS.md#versioning-policy) for the full rules.
 - **Provenance:** every release after a system's first is published from GitHub Actions with npm trusted publishing and carries a provenance attestation.
 - **Previews:** every pull request gets installable preview builds from [pkg.pr.new](https://pkg.pr.new), posted as a comment on the PR.
 

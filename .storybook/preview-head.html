@@ -1,10 +1,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&display=swap"
   rel="stylesheet"
 />
+<!--
+  Inkline: Source Serif 4 is loaded from Adobe's release build, not Google Fonts.
+  Google Fonts (and Fontsource) serve a subset without small caps (smcp, c2sc)
+  or old-style figures (onum), which inkline relies on.
+-->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <style>
+  @font-face {
+    font-family: 'Source Serif 4';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/adobe-fonts/source-serif@4.005R/WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Source Serif 4';
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('https://cdn.jsdelivr.net/gh/adobe-fonts/source-serif@4.005R/WOFF2/VAR/SourceSerif4Variable-Italic.ttf.woff2') format('woff2');
+  }
   body {
     font-family: 'Inter', system-ui, sans-serif;
     background: #F0F0EC;

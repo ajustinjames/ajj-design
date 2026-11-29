@@ -4,10 +4,11 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Overview
 
-`ajj-design` is a multi-system design platform hosting two design systems: `hardline`, an industrial-material system, and `glassline`, a liquid-glass system. Both are framework-agnostic Web Components built with Lit, with design tokens compiled via Style Dictionary, targeting web CSS custom properties from a single source of truth.
+`ajj-design` is a multi-system design platform hosting three design systems: `hardline`, an industrial-material system, `glassline`, a liquid-glass system, and `inkline`, an editorial print system. All are framework-agnostic Web Components built with Lit, with design tokens compiled via Style Dictionary, targeting web CSS custom properties from a single source of truth.
 
 - `hardline`: industrial-material aesthetic (hard-cast shadows, 0px corner radii, no gradients — see Design constraints below). Custom elements prefixed `hl-*`. Packages at `packages/hardline-tokens` and `packages/hardline-components`.
 - `glassline`: liquid-glass aesthetic (translucent blurred surfaces, rounded geometry, specular highlights — Apple Liquid Glass style). Custom elements prefixed `gl-*`. Packages at `packages/glassline-tokens` and `packages/glassline-components`. Follows the same `ds-*` filename conventions described elsewhere in this doc.
+- `inkline`: editorial / print aesthetic (serif type, hairline and double rules instead of shadows, small caps, paper and ink — broadsheet newspaper or literary magazine). Custom elements prefixed `il-*`. Packages at `packages/inkline-tokens` and `packages/inkline-components`. Same `ds-*` filename conventions.
 
 New design systems are scaffolded from `hardline` via `scripts/create-system.sh <name> <prefix>` (see Package structure below).
 
@@ -124,10 +125,10 @@ The packages follow strict semver, including while on `0.x`: a breaking change
 always gets the `major` label, so the first one releases `1.0.0`.
 
 Public API, where any incompatible change is **breaking** (`major`):
-- custom element tag names (`hl-*`, `gl-*`)
+- custom element tag names (`hl-*`, `gl-*`, `il-*`)
 - attributes and properties, their allowed values, and their defaults
 - slot names, `::part` names, and dispatched events
-- CSS custom properties (`--hl-*`, `--gl-*`) at every tier: global, alias and
+- CSS custom properties (`--hl-*`, `--gl-*`, `--il-*`) at every tier: global, alias and
   component. Removing or renaming one, or changing what it means (for example
   repurposing a color role), is breaking.
 - package `exports` paths (`/css`, `/css-dark`, `/theme`) and exported JS (for
@@ -192,10 +193,12 @@ and `bump`:
 | `packages/hardline-components` | `@ajustinjames/hardline-components` | Lit Web Components consuming token CSS vars |
 | `packages/glassline-tokens` | `@ajustinjames/glassline-tokens` | Single `tokens.json` -> Style Dictionary -> `dist/web/tokens.css` |
 | `packages/glassline-components` | `@ajustinjames/glassline-components` | Lit Web Components consuming token CSS vars |
+| `packages/inkline-tokens` | `@ajustinjames/inkline-tokens` | Single `tokens.json` -> Style Dictionary -> `dist/web/tokens.css` |
+| `packages/inkline-components` | `@ajustinjames/inkline-components` | Lit Web Components consuming token CSS vars |
 
 `@ajustinjames/hardline-components` uses `workspace:^` for its local dependency
 on `@ajustinjames/hardline-tokens` (and likewise `glassline-components` on
-`glassline-tokens`). Publish from pnpm-packed tarballs so the published package
+`glassline-tokens` and `inkline-components` on `inkline-tokens`). Publish from pnpm-packed tarballs so the published package
 metadata contains a real semver range, not a raw `workspace:` range. Storybook
 runs at the repo root and pulls stories from `packages/*/stories/`.
 
@@ -230,7 +233,8 @@ names, custom-element prefixes, and doc references.
 ### Design constraints (from manifesto)
 
 These constraints are `hardline`-specific and do not apply to `glassline`, which
-intentionally uses rounded geometry, blur, and specular highlights.
+intentionally uses rounded geometry, blur, and specular highlights, or to
+`inkline` (see Inkline design constraints below).
 
 - Corner radii: **0px** only. No pills, no rounded corners.
 - Shadows: hard-cast offset shadows only (`2px 2px 0px #000`). No blur.
@@ -239,6 +243,39 @@ intentionally uses rounded geometry, blur, and specular highlights.
 - No third-party UI libraries except headless primitives (e.g., Radix UI).
 - Accent: `#FF4F00` (International Orange). Background: `#F0F0EC` (Paper).
 
+### Inkline design constraints
+
+These apply to `inkline` only. They are checked by
+`packages/inkline-components/test/foundations/design-constraints.test.ts`.
+
+- **Type leads.** Hierarchy comes from type size, weight, style and spacing
+  (the `--il-alias-type-*` scale), not color or elevation.
+- **Rules, not shadows.** Separate things with hairline, heavy and double rules
+  (`--il-alias-border-*`, `--il-alias-rule-color-*`). No box shadows, no blur,
+  no gradients. Card `elevation` maps to rule weight: `1` hairline frame, `2`
+  heavy ink rule on top, `3` double-rule frame.
+- **Square corners.** Radii are `0px`. Radio indicators (and the spinner's
+  dots, which are full stops) are the only round shapes.
+- **Small caps, not uppercase**, for labels, buttons, badges, breadcrumbs and
+  alert headers (`font-variant-caps: all-small-caps` via
+  `--il-alias-font-feature-small-caps`). Never use `text-transform: uppercase`.
+- **Figures.** Old-style proportional figures in running text
+  (`--il-alias-font-feature-figures-text`); lining tabular figures in data
+  (`--il-alias-font-feature-figures-data`). Use real quotes and dashes in copy.
+- **Fonts.** Source Serif 4 for display and text (its optical-size axis covers
+  both), Source Code Pro for code. Load Source Serif 4 from Adobe's release
+  build: Google Fonts and Fontsource strip `smcp`, `c2sc` and `onum`.
+- **Color.** Warm paper `#F7F3EA`, ink `#1C1A17`, one accent: oxblood
+  `#8C1C2B`. Status colors are separate (`info` ink-blue, `error` scarlet).
+  Dark mode inverts to warm ink paper (`#171512`), not neutral gray. Every text
+  color meets WCAG AA (4.5:1) on paper, paper-alt and surface in both themes;
+  control boundaries use `rule-color-strong` (at least 3:1).
+- **Measured motion.** Only short fades and color or underline changes
+  (`--il-alias-transition-quick` / `-measured`). No transforms on hover, nothing
+  springy, and every transition is disabled under `prefers-reduced-motion`.
+- **Readable first.** Body copy is set to a comfortable measure
+  (`--il-alias-measure-base`, 66ch) and line height (1.6).
+
 ### Testing
 
-Tests use `@open-wc/testing` with `@web/test-runner` and Playwright (Chromium). Test files live in `packages/hardline-components/test/` and match `test/**/*.test.ts`. The `tsconfig.test.json` configures esbuild for TypeScript transpilation during test runs.
+Tests use `@open-wc/testing` with `@web/test-runner` and Playwright (Chromium). Test files live in `packages/<system>-components/test/` and match `test/**/*.test.ts`. The `tsconfig.test.json` configures esbuild for TypeScript transpilation during test runs.
