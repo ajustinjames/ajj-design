@@ -21,6 +21,6 @@
     "build": "node sd.config.js"
   },
   "devDependencies": {
-    "style-dictionary": "^5.7.1"
+    "style-dictionary": "^5.8.0"
   }
 }
