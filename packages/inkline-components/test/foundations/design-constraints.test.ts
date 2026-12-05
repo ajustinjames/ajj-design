@@ -1,5 +1,6 @@
 import { fixture, html, expect } from '@open-wc/testing';
-import '../../src/index.js';
+import type { CSSResult, CSSResultGroup } from 'lit';
+import * as components from '../../src/index.js';
 
 // Inkline's manifesto, checked against computed styles: rules instead of
 // shadows, no gradients, square corners (radios are the one round control),
@@ -71,5 +72,18 @@ describe('inkline design constraints', () => {
     const el = await fixture(html`<il-radio><input type="radio" aria-label="r" /></il-radio>`);
     const indicator = el.shadowRoot!.querySelector('.indicator')!;
     expect(getComputedStyle(indicator).borderTopLeftRadius).to.equal('50%');
+  });
+
+  it('every component with a transition disables it under prefers-reduced-motion', () => {
+    const offenders: string[] = [];
+    for (const [name, value] of Object.entries(components)) {
+      const styles = (value as { styles?: CSSResultGroup }).styles;
+      if (!styles) continue;
+      const cssText = [styles].flat(Infinity as 1).map(s => (s as CSSResult).cssText ?? '').join('\n');
+      if (/\btransition\s*:(?!\s*none)/.test(cssText) && !cssText.includes('prefers-reduced-motion')) {
+        offenders.push(name);
+      }
+    }
+    expect(offenders).to.deep.equal([]);
   });
 });

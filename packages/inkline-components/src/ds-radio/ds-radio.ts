@@ -61,28 +61,33 @@ export class DsRadio extends LitElement {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  #onChange = (e: Event) => {
-    this.checked = (e.target as HTMLInputElement).checked;
+  #root: Node | null = null;
+
+  // Radios in a group only fire `change` on the newly selected input, so the
+  // host listens at its root and re-reads the native `checked` state on every
+  // change. That also covers inputs added or replaced after connect.
+  #sync = () => {
+    const native = this.querySelector<HTMLInputElement>('input[type="radio"]');
+    if (native) this.checked = native.checked;
   };
 
   connectedCallback(): void {
     super.connectedCallback();
-    const native = this.querySelector<HTMLInputElement>('input[type="radio"]');
-    if (native) {
-      this.checked = native.checked;
-      native.addEventListener('change', this.#onChange);
-    }
+    this.#root = this.getRootNode();
+    this.#root.addEventListener('change', this.#sync);
+    this.#sync();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.querySelector<HTMLInputElement>('input[type="radio"]')?.removeEventListener('change', this.#onChange);
+    this.#root?.removeEventListener('change', this.#sync);
+    this.#root = null;
   }
 
   render() {
     return html`
       <div class="indicator"></div>
-      <slot></slot>
+      <slot @slotchange=${this.#sync}></slot>
     `;
   }
 }

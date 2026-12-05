@@ -63,4 +63,35 @@ describe('AriaAssociationController', () => {
     host.remove();
     expect(input.getAttribute('aria-labelledby') ?? '').to.not.include('lbl3');
   });
+
+  it('moves its id when the target changes, preserving other ids', async () => {
+    const container = await fixture<HTMLDivElement>(html`
+      <div>
+        <test-host id="lbl4" for="inp4a"></test-host>
+        <input id="inp4a" aria-labelledby="other" />
+        <input id="inp4b" />
+      </div>
+    `);
+    const host = container.querySelector<TestHost>('test-host')!;
+    const a = container.querySelector<HTMLInputElement>('#inp4a')!;
+    const b = container.querySelector<HTMLInputElement>('#inp4b')!;
+    host.for = 'inp4b';
+    await host.updateComplete;
+    expect(a.getAttribute('aria-labelledby')).to.equal('other');
+    expect(b.getAttribute('aria-labelledby')).to.equal('lbl4');
+  });
+
+  it('removes its id when the target is cleared', async () => {
+    const container = await fixture<HTMLDivElement>(html`
+      <div>
+        <test-host id="lbl5" for="inp5"></test-host>
+        <input id="inp5" />
+      </div>
+    `);
+    const host = container.querySelector<TestHost>('test-host')!;
+    const input = container.querySelector<HTMLInputElement>('#inp5')!;
+    host.for = undefined;
+    await host.updateComplete;
+    expect(input.hasAttribute('aria-labelledby')).to.be.false;
+  });
 });

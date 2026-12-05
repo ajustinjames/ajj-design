@@ -49,6 +49,9 @@ export class DsBreadcrumb extends LitElement {
       color: var(--il-alias-text-muted, #5E574C);
       user-select: none;
     }
+    @media (prefers-reduced-motion: reduce) {
+      li:not(.sep) a { transition: none; }
+    }
   `;
 
   private _onSlotChange(e: Event) {

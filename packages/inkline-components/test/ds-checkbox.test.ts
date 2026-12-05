@@ -67,4 +67,29 @@ describe('il-checkbox', () => {
     expect(computed.outlineStyle).to.equal('solid');
     expect(computed.outlineWidth).to.not.equal('0px');
   });
+
+  it('tracks an input appended after connect', async () => {
+    const el = await fixture<DsCheckbox>(html`<il-checkbox></il-checkbox>`);
+    const native = document.createElement('input');
+    native.type = 'checkbox';
+    el.append(native);
+    native.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+  });
+
+  it('stays wired to a replacement input', async () => {
+    const el = await fixture<DsCheckbox>(html`<il-checkbox><input type="checkbox" /></il-checkbox>`);
+    const replacement = document.createElement('input');
+    replacement.type = 'checkbox';
+    replacement.checked = true;
+    el.querySelector('input')!.replaceWith(replacement);
+    await new Promise(r => setTimeout(r));
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+
+    replacement.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.false;
+  });
 });

@@ -87,31 +87,30 @@ export class DsCheckbox extends LitElement {
   @property({ type: Boolean, reflect: true }) indeterminate = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  #onChange = (e: Event) => {
-    const native = e.target as HTMLInputElement;
+  // Listen on the host rather than the input so inputs added or replaced
+  // after connect stay wired to the indicator.
+  #sync = () => {
+    const native = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (!native) return;
     this.checked = native.checked;
     this.indeterminate = native.indeterminate;
   };
 
   connectedCallback(): void {
     super.connectedCallback();
-    const native = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    if (native) {
-      this.checked = native.checked;
-      this.indeterminate = native.indeterminate;
-      native.addEventListener('change', this.#onChange);
-    }
+    this.addEventListener('change', this.#sync);
+    this.#sync();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.querySelector<HTMLInputElement>('input[type="checkbox"]')?.removeEventListener('change', this.#onChange);
+    this.removeEventListener('change', this.#sync);
   }
 
   render() {
     return html`
       <div class="indicator"></div>
-      <slot></slot>
+      <slot @slotchange=${this.#sync}></slot>
     `;
   }
 }

@@ -31,10 +31,22 @@ function resolveTarget(host: HTMLElement, id: string): HTMLElement | null {
   return document.getElementById(id);
 }
 
+// Attributes set through `also` (for example `aria-invalid`) can be shared by
+// several controllers on one target. Remember the value each attribute had
+// before the first controller set it, and restore it when the last one lets go.
+interface SharedAttr {
+  previous: string | null;
+  owners: Set<AriaAssociationController>;
+}
+const sharedAttrs = new WeakMap<Element, Map<string, SharedAttr>>();
+
 export class AriaAssociationController implements ReactiveController {
   #host: ReactiveControllerHost & HTMLElement;
   #opts: AriaAssociationOptions;
   #minted = false;
+  /** The element this controller last wrote to, and the id token it wrote. */
+  #target: HTMLElement | null = null;
+  #token: string | null = null;
 
   constructor(host: ReactiveControllerHost & HTMLElement, opts: AriaAssociationOptions) {
     this.#host = host;
@@ -66,36 +78,62 @@ export class AriaAssociationController implements ReactiveController {
   }
 
   hostDisconnected(): void {
-    const targetId = this.#opts.target();
-    if (!targetId) return;
-    const target = resolveTarget(this.#host, targetId);
-    if (!target) return;
-    const attr = this.#opts.attribute;
-    const tokens = (target.getAttribute(attr) ?? '')
-      .split(' ')
-      .filter(t => t && t !== this.#host.id);
-    if (tokens.length) {
-      target.setAttribute(attr, tokens.join(' '));
-    } else {
-      target.removeAttribute(attr);
-    }
+    this.#detach();
   }
 
   #write(): void {
     const targetId = this.#opts.target();
-    if (!targetId) return;
-    const target = resolveTarget(this.#host, targetId);
+    const target = targetId ? resolveTarget(this.#host, targetId) : null;
+    if (target !== this.#target || this.#host.id !== this.#token) this.#detach();
     if (!target) return;
+
     const attr = this.#opts.attribute;
     const existing = (target.getAttribute(attr) ?? '').split(' ').filter(Boolean);
     if (!existing.includes(this.#host.id)) {
       existing.push(this.#host.id);
       target.setAttribute(attr, existing.join(' '));
     }
+    this.#target = target;
+    this.#token = this.#host.id;
+
     if (this.#opts.also) {
+      let attrs = sharedAttrs.get(target);
+      if (!attrs) sharedAttrs.set(target, (attrs = new Map()));
       for (const [k, v] of Object.entries(this.#opts.also)) {
-        if (v !== undefined) target.setAttribute(k, v);
+        if (v === undefined) continue;
+        let shared = attrs.get(k);
+        if (!shared) attrs.set(k, (shared = { previous: target.getAttribute(k), owners: new Set() }));
+        shared.owners.add(this);
+        target.setAttribute(k, v);
       }
     }
+  }
+
+  #detach(): void {
+    const target = this.#target;
+    const token = this.#token;
+    this.#target = null;
+    this.#token = null;
+    if (!target) return;
+
+    const attr = this.#opts.attribute;
+    const tokens = (target.getAttribute(attr) ?? '')
+      .split(' ')
+      .filter(t => t && t !== token);
+    if (tokens.length) {
+      target.setAttribute(attr, tokens.join(' '));
+    } else {
+      target.removeAttribute(attr);
+    }
+
+    const attrs = sharedAttrs.get(target);
+    if (!attrs) return;
+    for (const [k, shared] of attrs) {
+      if (!shared.owners.delete(this) || shared.owners.size) continue;
+      if (shared.previous === null) target.removeAttribute(k);
+      else target.setAttribute(k, shared.previous);
+      attrs.delete(k);
+    }
+    if (!attrs.size) sharedAttrs.delete(target);
   }
 }

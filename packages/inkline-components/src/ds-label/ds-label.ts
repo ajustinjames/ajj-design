@@ -20,6 +20,10 @@ export class DsLabel extends LitElement {
 
     :host([tone='muted'])  { color: var(--il-alias-text-muted, #5E574C); }
     :host([tone='accent']) { color: var(--il-alias-text-accent, #8C1C2B); }
+
+    @media (prefers-reduced-motion: reduce) {
+      :host { transition: none; }
+    }
   `;
 
   @property({ type: String, reflect: true }) for?: string;

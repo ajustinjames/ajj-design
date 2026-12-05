@@ -40,4 +40,44 @@ describe('il-radio', () => {
     expect(computed.outlineStyle).to.equal('solid');
     expect(computed.outlineWidth).to.not.equal('0px');
   });
+
+  it('clears the indicator when another radio in the group is selected', async () => {
+    const group = await fixture<HTMLDivElement>(html`
+      <div>
+        <il-radio><input type="radio" name="edition" id="print" /><label for="print">Print edition</label></il-radio>
+        <il-radio><input type="radio" name="edition" id="digital" /><label for="digital">Digital edition</label></il-radio>
+      </div>
+    `);
+    const [print, digital] = group.querySelectorAll<DsRadio>('il-radio');
+    print.querySelector('input')!.click();
+    await print.updateComplete;
+    expect(print.checked).to.be.true;
+
+    digital.querySelector('input')!.click();
+    await Promise.all([print.updateComplete, digital.updateComplete]);
+    expect(digital.checked).to.be.true;
+    expect(print.checked).to.be.false;
+    expect(print.hasAttribute('checked')).to.be.false;
+  });
+
+  it('tracks an input appended after connect', async () => {
+    const el = await fixture<DsRadio>(html`<il-radio></il-radio>`);
+    const native = document.createElement('input');
+    native.type = 'radio';
+    el.append(native);
+    native.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+  });
+
+  it('syncs from a replacement input when the slotted input changes', async () => {
+    const el = await fixture<DsRadio>(html`<il-radio><input type="radio" /></il-radio>`);
+    const replacement = document.createElement('input');
+    replacement.type = 'radio';
+    replacement.checked = true;
+    el.querySelector('input')!.replaceWith(replacement);
+    await new Promise(r => setTimeout(r));
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+  });
 });
