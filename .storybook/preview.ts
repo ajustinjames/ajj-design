@@ -35,7 +35,6 @@ const preview: Preview = {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'light',
       toolbar: {
         icon: 'circlehollow',
         items: [
@@ -47,6 +46,7 @@ const preview: Preview = {
     },
   },
   decorators: [withTheme],
+  initialGlobals: { theme: 'light' },
 };
 
 export default preview;

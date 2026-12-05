@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "tokens:build": "pnpm -r --filter './packages/*-tokens' build",
@@ -25,9 +25,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "@storybook/web-components": "^10.6.9",
-    "@storybook/web-components-vite": "^10.6.9",
-    "storybook": "^10.6.9",
+    "@storybook/web-components": "^11.0.2",
+    "@storybook/web-components-vite": "^11.0.2",
+    "storybook": "^11.0.2",
     "typescript": "^7.0.2"
   }
 }
