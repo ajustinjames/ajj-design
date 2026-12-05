@@ -186,4 +186,4 @@ Maintainers release by labeling a PR `patch`, `minor` or `major`. A new system's
 ## Requirements
 
 - Node ≥ 22.12 (required by Storybook 11)
-- pnpm ≥ 10
+- pnpm ≥ 12
