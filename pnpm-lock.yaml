@@ -86,6 +86,37 @@ importers:
         specifier: ^5.7.1
         version: 5.7.1
 
+  packages/inkline-components:
+    dependencies:
+      '@ajustinjames/inkline-tokens':
+        specifier: workspace:^
+        version: link:../inkline-tokens
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+    devDependencies:
+      '@open-wc/testing':
+        specifier: ^5.0.0
+        version: 5.0.0
+      '@web/dev-server-esbuild':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@web/test-runner':
+        specifier: ^1.0.0
+        version: 1.0.0(yauzl@2.10.0)
+      '@web/test-runner-playwright':
+        specifier: ^1.0.0
+        version: 1.0.0
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/inkline-tokens:
+    devDependencies:
+      style-dictionary:
+        specifier: ^5.7.1
+        version: 5.7.1
+
 packages:
 
   '@adobe/css-tools@4.5.0':
