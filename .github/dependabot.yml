@@ -13,6 +13,12 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Explicit labels replace Dependabot's defaults, which include a semver
+    # label (major/minor/patch). Those names are our release labels, so a
+    # dependency PR must never get one automatically.
+    labels:
+      - "dependencies"
+      - "javascript"
     groups:
       npm-dependencies:
         patterns:
@@ -26,6 +32,9 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
     groups:
       github-actions:
         patterns:
