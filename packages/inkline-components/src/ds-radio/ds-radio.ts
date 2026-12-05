@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { SlottedInputController } from '../foundations/slotted-input-controller.js';
 
 @customElement('il-radio')
 export class DsRadio extends LitElement {
@@ -61,33 +62,18 @@ export class DsRadio extends LitElement {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  #root: Node | null = null;
-
-  // Radios in a group only fire `change` on the newly selected input, so the
-  // host listens at its root and re-reads the native `checked` state on every
-  // change. That also covers inputs added or replaced after connect.
-  #sync = () => {
-    const native = this.querySelector<HTMLInputElement>('input[type="radio"]');
-    if (native) this.checked = native.checked;
-  };
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.#root = this.getRootNode();
-    this.#root.addEventListener('change', this.#sync);
-    this.#sync();
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.#root?.removeEventListener('change', this.#sync);
-    this.#root = null;
-  }
+  // Root scope: selecting one radio unchecks the rest of its group without
+  // firing `change` on them.
+  #input = new SlottedInputController(this, {
+    selector: 'input[type="radio"]',
+    scope: 'root',
+    sync: input => { this.checked = input.checked; },
+  });
 
   render() {
     return html`
       <div class="indicator"></div>
-      <slot @slotchange=${this.#sync}></slot>
+      <slot @slotchange=${this.#input.sync}></slot>
     `;
   }
 }

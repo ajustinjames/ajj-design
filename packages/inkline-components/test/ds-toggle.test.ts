@@ -18,17 +18,20 @@ describe('il-toggle', () => {
     expect(el.hasAttribute('checked')).to.be.true;
   });
 
-  it('re-fires change event on host', async () => {
-    const el = await fixture<DsToggle>(html`
-      <il-toggle><input type="checkbox" /></il-toggle>
+  it('delivers exactly one change event per click to host and form listeners', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-toggle><input type="checkbox" /></il-toggle></form>
     `);
-    let fired = false;
-    el.addEventListener('change', () => { fired = true; });
-    const native = el.querySelector<HTMLInputElement>('input')!;
-    native.checked = true;
-    native.dispatchEvent(new Event('change', { bubbles: true }));
+    const el = form.querySelector<DsToggle>('il-toggle')!;
+    let onHost = 0;
+    let onForm = 0;
+    el.addEventListener('change', () => { onHost++; });
+    form.addEventListener('change', () => { onForm++; });
+    el.querySelector('input')!.click();
     await el.updateComplete;
-    expect(fired).to.be.true;
+    expect(onHost).to.equal(1);
+    expect(onForm).to.equal(1);
+    expect(el.checked).to.be.true;
   });
 
   it('adds role=switch to slotted input if missing', async () => {
@@ -50,5 +53,46 @@ describe('il-toggle', () => {
     const computed = getComputedStyle(track);
     expect(computed.outlineStyle).to.equal('solid');
     expect(computed.outlineWidth).to.not.equal('0px');
+  });
+
+  it('gives an input appended after connect the switch role and tracks it', async () => {
+    const el = await fixture<DsToggle>(html`<il-toggle></il-toggle>`);
+    const native = document.createElement('input');
+    native.type = 'checkbox';
+    el.append(native);
+    await new Promise(r => setTimeout(r));
+    expect(native.getAttribute('role')).to.equal('switch');
+    native.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+  });
+
+  it('gives a replacement input the switch role and tracks it', async () => {
+    const el = await fixture<DsToggle>(html`<il-toggle><input type="checkbox" /></il-toggle>`);
+    const replacement = document.createElement('input');
+    replacement.type = 'checkbox';
+    replacement.checked = true;
+    el.querySelector('input')!.replaceWith(replacement);
+    await new Promise(r => setTimeout(r));
+    await el.updateComplete;
+    expect(replacement.getAttribute('role')).to.equal('switch');
+    expect(el.checked).to.be.true;
+    replacement.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.false;
+  });
+
+  it('follows the input back to its default on form reset', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-toggle><input type="checkbox" /></il-toggle></form>
+    `);
+    const el = form.querySelector<DsToggle>('il-toggle')!;
+    el.querySelector('input')!.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+    form.reset();
+    await new Promise(r => setTimeout(r));
+    await el.updateComplete;
+    expect(el.checked).to.be.false;
   });
 });

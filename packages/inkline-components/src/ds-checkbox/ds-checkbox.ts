@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { SlottedInputController } from '../foundations/slotted-input-controller.js';
 
 @customElement('il-checkbox')
 export class DsCheckbox extends LitElement {
@@ -87,30 +88,19 @@ export class DsCheckbox extends LitElement {
   @property({ type: Boolean, reflect: true }) indeterminate = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  // Listen on the host rather than the input so inputs added or replaced
-  // after connect stay wired to the indicator.
-  #sync = () => {
-    const native = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    if (!native) return;
-    this.checked = native.checked;
-    this.indeterminate = native.indeterminate;
-  };
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.addEventListener('change', this.#sync);
-    this.#sync();
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.removeEventListener('change', this.#sync);
-  }
+  #input = new SlottedInputController(this, {
+    selector: 'input[type="checkbox"]',
+    scope: 'host',
+    sync: input => {
+      this.checked = input.checked;
+      this.indeterminate = input.indeterminate;
+    },
+  });
 
   render() {
     return html`
       <div class="indicator"></div>
-      <slot @slotchange=${this.#sync}></slot>
+      <slot @slotchange=${this.#input.sync}></slot>
     `;
   }
 }

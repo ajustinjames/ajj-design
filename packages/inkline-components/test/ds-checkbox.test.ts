@@ -92,4 +92,18 @@ describe('il-checkbox', () => {
     await el.updateComplete;
     expect(el.checked).to.be.false;
   });
+
+  it('follows the input back to its default on form reset', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-checkbox><input type="checkbox" checked /></il-checkbox></form>
+    `);
+    const el = form.querySelector<DsCheckbox>('il-checkbox')!;
+    el.querySelector('input')!.click();
+    await el.updateComplete;
+    expect(el.checked).to.be.false;
+    form.reset();
+    await new Promise(r => setTimeout(r));
+    await el.updateComplete;
+    expect(el.checked).to.be.true;
+  });
 });

@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { SlottedInputController } from '../foundations/slotted-input-controller.js';
 
 @customElement('il-toggle')
 export class DsToggle extends LitElement {
@@ -76,32 +77,21 @@ export class DsToggle extends LitElement {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  #onChange = (e: Event) => {
-    this.checked = (e.target as HTMLInputElement).checked;
-    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  };
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    const native = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    if (native) {
-      this.checked = native.checked;
-      native.addEventListener('change', this.#onChange);
-      if (!native.hasAttribute('role')) {
-        native.setAttribute('role', 'switch');
-      }
-    }
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.querySelector<HTMLInputElement>('input[type="checkbox"]')?.removeEventListener('change', this.#onChange);
-  }
+  // The native checkbox's own `change` bubbles through the host, so the host
+  // doesn't dispatch one of its own.
+  #input = new SlottedInputController(this, {
+    selector: 'input[type="checkbox"]',
+    scope: 'host',
+    sync: input => {
+      this.checked = input.checked;
+      if (!input.hasAttribute('role')) input.setAttribute('role', 'switch');
+    },
+  });
 
   render() {
     return html`
       <div class="track"><div class="thumb"></div></div>
-      <slot></slot>
+      <slot @slotchange=${this.#input.sync}></slot>
     `;
   }
 }

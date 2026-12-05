@@ -80,4 +80,38 @@ describe('il-radio', () => {
     await el.updateComplete;
     expect(el.checked).to.be.true;
   });
+
+  it('moves the indicator back to the default radio on form reset', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <il-radio><input type="radio" name="r" value="a" checked /></il-radio>
+        <il-radio><input type="radio" name="r" value="b" /></il-radio>
+      </form>
+    `);
+    const [a, b] = form.querySelectorAll<DsRadio>('il-radio');
+    b.querySelector('input')!.click();
+    await Promise.all([a.updateComplete, b.updateComplete]);
+    expect([a.checked, b.checked]).to.deep.equal([false, true]);
+
+    form.reset();
+    await new Promise(r => setTimeout(r));
+    await Promise.all([a.updateComplete, b.updateComplete]);
+    expect([a.checked, b.checked]).to.deep.equal([true, false]);
+  });
+
+  it('syncs after a reset triggered by a reset button', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <il-radio><input type="radio" name="r2" value="a" checked /></il-radio>
+        <il-radio><input type="radio" name="r2" value="b" /></il-radio>
+        <button type="reset">Reset</button>
+      </form>
+    `);
+    const [a, b] = form.querySelectorAll<DsRadio>('il-radio');
+    b.querySelector('input')!.click();
+    form.querySelector('button')!.click();
+    await new Promise(r => setTimeout(r));
+    await Promise.all([a.updateComplete, b.updateComplete]);
+    expect([a.checked, b.checked]).to.deep.equal([true, false]);
+  });
 });
