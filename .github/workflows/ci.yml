@@ -35,7 +35,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Type check
-        run: pnpm --filter @ajustinjames/hardline-components exec tsc --noEmit
+        run: pnpm -r --filter './packages/*-components' exec tsc --noEmit
 
       - name: Build tokens
         run: pnpm tokens:build

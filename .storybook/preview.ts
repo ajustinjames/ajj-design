@@ -25,6 +25,7 @@ const preview: Preview = {
         { name: 'paper', value: '#F0F0EC' },
         { name: 'white', value: '#FFFFFF' },
         { name: 'glass', value: '#F5F5F7' },
+        { name: 'inkline-paper', value: '#F7F3EA' },
         { name: 'ink', value: '#1A1A1A' },
         { name: 'dark-surface', value: '#222222' },
       ],

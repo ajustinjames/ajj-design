@@ -1,0 +1,39 @@
+{
+  "name": "@ajustinjames/inkline-components",
+  "version": "0.0.0",
+  "description": "Framework-agnostic Lit Web Components (il-*) for the Inkline editorial design system.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajustinjames/ajj-design.git",
+    "directory": "packages/inkline-components"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "web-test-runner",
+    "test:screenshots": "playwright test",
+    "test:watch": "web-test-runner --watch"
+  },
+  "dependencies": {
+    "@ajustinjames/inkline-tokens": "workspace:^",
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@open-wc/testing": "^5.0.0",
+    "@web/dev-server-esbuild": "^2.0.0",
+    "@web/test-runner": "^1.0.0",
+    "@web/test-runner-playwright": "^1.0.0",
+    "typescript": "^7.0.2"
+  }
+}
