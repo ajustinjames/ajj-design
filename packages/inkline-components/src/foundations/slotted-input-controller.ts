@@ -3,6 +3,14 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 export interface SlottedInputOptions {
   /** Selector for the slotted native input, e.g. `input[type="checkbox"]`. */
   selector: string;
+  /**
+   * Where to observe `change`. `host` sees only the slotted input's own
+   * events. `root` sees every input in the tree, which radios need: selecting
+   * one radio unchecks the rest of its group without firing `change` on them.
+   * Use `root` only when peers matter, since every control listening there
+   * runs on every `change` in the tree.
+   */
+  scope: 'host' | 'root';
   /** Copy state from the native input onto the host. */
   sync: (input: HTMLInputElement) => void;
 }
@@ -13,12 +21,11 @@ export interface SlottedInputOptions {
  * after connect), and after a form `reset`, which restores values without
  * firing `change`. Call `sync` from the host's `slotchange` handler.
  *
- * Both events are observed at the host's root node in the capture phase:
- * - `change` on any input in the tree, because selecting one radio unchecks
- *   the rest of its group without firing `change` on them. Capturing means
- *   the host is already in sync when `change` handlers on the host or its
- *   form run.
- * - `reset`, so a form handler that stops its propagation can't hide it.
+ * Both events are observed in the capture phase:
+ * - `change` on the host or its root (see `scope`). Capturing means the host
+ *   is already in sync when `change` handlers on the host or its form run.
+ * - `reset` on the root, so a form handler that stops its propagation can't
+ *   hide it.
  *
  * Internal: not exported from the package.
  */
@@ -26,6 +33,7 @@ export class SlottedInputController implements ReactiveController {
   #host: ReactiveControllerHost & HTMLElement;
   #opts: SlottedInputOptions;
   #root: Node | null = null;
+  #changeTarget: EventTarget | null = null;
   #resetTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: ReactiveControllerHost & HTMLElement, opts: SlottedInputOptions) {
@@ -48,13 +56,15 @@ export class SlottedInputController implements ReactiveController {
 
   hostConnected(): void {
     this.#root = this.#host.getRootNode();
-    this.#root.addEventListener('change', this.sync, { capture: true });
+    this.#changeTarget = this.#opts.scope === 'root' ? this.#root : this.#host;
+    this.#changeTarget.addEventListener('change', this.sync, { capture: true });
     this.#root.addEventListener('reset', this.#onReset, { capture: true });
     this.sync();
   }
 
   hostDisconnected(): void {
-    this.#root?.removeEventListener('change', this.sync, { capture: true });
+    this.#changeTarget?.removeEventListener('change', this.sync, { capture: true });
+    this.#changeTarget = null;
     this.#root?.removeEventListener('reset', this.#onReset, { capture: true });
     this.#root = null;
     clearTimeout(this.#resetTimer);

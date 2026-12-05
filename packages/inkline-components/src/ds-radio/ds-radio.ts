@@ -64,6 +64,7 @@ export class DsRadio extends LitElement {
 
   #input = new SlottedInputController(this, {
     selector: 'input[type="radio"]',
+    scope: 'root',
     sync: input => { this.checked = input.checked; },
   });
 

@@ -130,4 +130,20 @@ describe('il-checkbox', () => {
     await new Promise(r => setTimeout(r));
     expect(el.checked).to.be.true;
   });
+
+  it('ignores change events from unrelated controls', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <il-checkbox><input type="checkbox" /></il-checkbox>
+        <select aria-label="s"><option>a</option><option>b</option></select>
+      </form>
+    `);
+    const el = form.querySelector<DsCheckbox>('il-checkbox')!;
+    // Count the controller's lookups of the slotted input.
+    let lookups = 0;
+    const original = el.querySelector.bind(el);
+    el.querySelector = ((sel: string) => { lookups++; return original(sel); }) as typeof el.querySelector;
+    form.querySelector('select')!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(lookups).to.equal(0);
+  });
 });

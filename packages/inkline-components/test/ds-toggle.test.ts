@@ -119,4 +119,20 @@ describe('il-toggle', () => {
     await new Promise(r => setTimeout(r));
     expect(el.checked).to.be.false;
   });
+
+  it('ignores change events from unrelated controls', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <il-toggle><input type="checkbox" /></il-toggle>
+        <select aria-label="s"><option>a</option><option>b</option></select>
+      </form>
+    `);
+    const el = form.querySelector<DsToggle>('il-toggle')!;
+    // Count the controller's lookups of the slotted input.
+    let lookups = 0;
+    const original = el.querySelector.bind(el);
+    el.querySelector = ((sel: string) => { lookups++; return original(sel); }) as typeof el.querySelector;
+    form.querySelector('select')!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(lookups).to.equal(0);
+  });
 });

@@ -90,6 +90,7 @@ export class DsCheckbox extends LitElement {
 
   #input = new SlottedInputController(this, {
     selector: 'input[type="checkbox"]',
+    scope: 'host',
     sync: input => {
       this.checked = input.checked;
       this.indeterminate = input.indeterminate;

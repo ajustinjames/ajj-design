@@ -81,6 +81,7 @@ export class DsToggle extends LitElement {
   // doesn't dispatch one of its own.
   #input = new SlottedInputController(this, {
     selector: 'input[type="checkbox"]',
+    scope: 'host',
     sync: input => {
       this.checked = input.checked;
       if (!input.hasAttribute('role')) input.setAttribute('role', 'switch');
