@@ -3,13 +3,6 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 export interface SlottedInputOptions {
   /** Selector for the slotted native input, e.g. `input[type="checkbox"]`. */
   selector: string;
-  /**
-   * Where to listen for `change`. `host` catches the slotted input's own
-   * events as they bubble through the host. `root` also catches changes to
-   * other inputs in the same tree, which radios need: selecting one radio
-   * unchecks the rest of its group without firing `change` on them.
-   */
-  scope: 'host' | 'root';
   /** Copy state from the native input onto the host. */
   sync: (input: HTMLInputElement) => void;
 }
@@ -19,6 +12,13 @@ export interface SlottedInputOptions {
  * Re-reads the input on `change`, on slot changes (inputs added or replaced
  * after connect), and after a form `reset`, which restores values without
  * firing `change`. Call `sync` from the host's `slotchange` handler.
+ *
+ * Both events are observed at the host's root node in the capture phase:
+ * - `change` on any input in the tree, because selecting one radio unchecks
+ *   the rest of its group without firing `change` on them. Capturing means
+ *   the host is already in sync when `change` handlers on the host or its
+ *   form run.
+ * - `reset`, so a form handler that stops its propagation can't hide it.
  *
  * Internal: not exported from the package.
  */
@@ -48,16 +48,14 @@ export class SlottedInputController implements ReactiveController {
 
   hostConnected(): void {
     this.#root = this.#host.getRootNode();
-    const changeTarget = this.#opts.scope === 'root' ? this.#root : this.#host;
-    changeTarget.addEventListener('change', this.sync);
-    this.#root.addEventListener('reset', this.#onReset);
+    this.#root.addEventListener('change', this.sync, { capture: true });
+    this.#root.addEventListener('reset', this.#onReset, { capture: true });
     this.sync();
   }
 
   hostDisconnected(): void {
-    const changeTarget = this.#opts.scope === 'root' ? this.#root : this.#host;
-    changeTarget?.removeEventListener('change', this.sync);
-    this.#root?.removeEventListener('reset', this.#onReset);
+    this.#root?.removeEventListener('change', this.sync, { capture: true });
+    this.#root?.removeEventListener('reset', this.#onReset, { capture: true });
     this.#root = null;
     clearTimeout(this.#resetTimer);
   }

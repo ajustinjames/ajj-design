@@ -114,4 +114,35 @@ describe('il-radio', () => {
     await Promise.all([a.updateComplete, b.updateComplete]);
     expect([a.checked, b.checked]).to.deep.equal([true, false]);
   });
+
+  it('is already in sync when change handlers on the host and form run', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <il-radio><input type="radio" name="r3" value="a" checked /></il-radio>
+        <il-radio><input type="radio" name="r3" value="b" /></il-radio>
+      </form>
+    `);
+    const [a, b] = form.querySelectorAll<DsRadio>('il-radio');
+    const seen: Record<string, boolean[]> = {};
+    b.addEventListener('change', () => { seen.host = [a.checked, b.checked]; });
+    form.addEventListener('change', () => { seen.form = [a.checked, b.checked]; });
+    b.querySelector('input')!.click();
+    expect(seen.host).to.deep.equal([false, true]);
+    expect(seen.form).to.deep.equal([false, true]);
+  });
+
+  it('syncs on reset even when the form stops its propagation', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <il-radio><input type="radio" name="r4" value="a" checked /></il-radio>
+        <il-radio><input type="radio" name="r4" value="b" /></il-radio>
+      </form>
+    `);
+    form.addEventListener('reset', e => e.stopPropagation());
+    const [a, b] = form.querySelectorAll<DsRadio>('il-radio');
+    b.querySelector('input')!.click();
+    form.reset();
+    await new Promise(r => setTimeout(r));
+    expect([a.checked, b.checked]).to.deep.equal([true, false]);
+  });
 });

@@ -62,11 +62,8 @@ export class DsRadio extends LitElement {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  // Root scope: selecting one radio unchecks the rest of its group without
-  // firing `change` on them.
   #input = new SlottedInputController(this, {
     selector: 'input[type="radio"]',
-    scope: 'root',
     sync: input => { this.checked = input.checked; },
   });
 

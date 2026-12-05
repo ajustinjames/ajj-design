@@ -95,4 +95,28 @@ describe('il-toggle', () => {
     await el.updateComplete;
     expect(el.checked).to.be.false;
   });
+
+  it('is already in sync when change handlers on the host and form run', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-toggle><input type="checkbox" /></il-toggle></form>
+    `);
+    const el = form.querySelector<DsToggle>('il-toggle')!;
+    const seen: Record<string, boolean> = {};
+    el.addEventListener('change', () => { seen.host = el.checked; });
+    form.addEventListener('change', () => { seen.form = el.checked; });
+    el.querySelector('input')!.click();
+    expect(seen).to.deep.equal({ host: true, form: true });
+  });
+
+  it('syncs on reset even when the form stops its propagation', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-toggle><input type="checkbox" /></il-toggle></form>
+    `);
+    form.addEventListener('reset', e => e.stopPropagation());
+    const el = form.querySelector<DsToggle>('il-toggle')!;
+    el.querySelector('input')!.click();
+    form.reset();
+    await new Promise(r => setTimeout(r));
+    expect(el.checked).to.be.false;
+  });
 });

@@ -106,4 +106,28 @@ describe('il-checkbox', () => {
     await el.updateComplete;
     expect(el.checked).to.be.true;
   });
+
+  it('is already in sync when change handlers on the host and form run', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-checkbox><input type="checkbox" /></il-checkbox></form>
+    `);
+    const el = form.querySelector<DsCheckbox>('il-checkbox')!;
+    const seen: Record<string, boolean> = {};
+    el.addEventListener('change', () => { seen.host = el.checked; });
+    form.addEventListener('change', () => { seen.form = el.checked; });
+    el.querySelector('input')!.click();
+    expect(seen).to.deep.equal({ host: true, form: true });
+  });
+
+  it('syncs on reset even when the form stops its propagation', async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form><il-checkbox><input type="checkbox" checked /></il-checkbox></form>
+    `);
+    form.addEventListener('reset', e => e.stopPropagation());
+    const el = form.querySelector<DsCheckbox>('il-checkbox')!;
+    el.querySelector('input')!.click();
+    form.reset();
+    await new Promise(r => setTimeout(r));
+    expect(el.checked).to.be.true;
+  });
 });
