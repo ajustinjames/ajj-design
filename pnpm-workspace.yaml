@@ -1,2 +1,7 @@
 packages:
   - 'packages/*'
+
+# Dependencies allowed to run install scripts. Since pnpm 11, an install fails
+# on any dependency with a build script that isn't listed here.
+allowBuilds:
+  esbuild: true
