@@ -2,7 +2,7 @@
   "name": "ajj-design",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -24,10 +24,10 @@
     "release:launch": "node scripts/release-launch.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@storybook/web-components": "^11.0.2",
-    "@storybook/web-components-vite": "^11.0.2",
-    "storybook": "^11.0.2",
+    "@playwright/test": "^1.65.2",
+    "@storybook/web-components": "^11.0.3",
+    "@storybook/web-components-vite": "^11.0.3",
+    "storybook": "^11.0.3",
     "typescript": "^7.0.2"
   }
 }
