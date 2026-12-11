@@ -24,4 +24,14 @@ describe('gl-alert', () => {
     `);
     expect(el.querySelector('#hdr')).to.exist;
   });
+
+  for (const tone of ['info', 'success', 'warning', 'error'] as const) {
+    it(`has matching left and right borders for tone=${tone}`, async () => {
+      const el = await fixture<DsAlert>(html`<gl-alert tone=${tone}>message</gl-alert>`);
+      const style = getComputedStyle(el);
+      expect(style.borderLeftWidth).to.equal(style.borderRightWidth);
+      expect(style.borderLeftColor).to.equal(style.borderRightColor);
+      expect(style.borderLeftStyle).to.equal(style.borderRightStyle);
+    });
+  }
 });
