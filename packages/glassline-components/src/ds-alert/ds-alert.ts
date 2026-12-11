@@ -11,7 +11,6 @@ export class DsAlert extends LitElement {
       --gl-alert-tone-color: var(--gl-global-color-accent, #0A84FF);
       background: var(--gl-alert-bg, var(--gl-alias-surface-bg, rgba(255, 255, 255, 0.55)));
       border: 1px solid var(--gl-alias-surface-border, rgba(255, 255, 255, 0.35));
-      border-left: 3px solid var(--gl-alert-tone-color, #0A84FF);
       border-radius: var(--gl-alert-radius, var(--gl-alias-radius-md, 16px));
       padding: 16px 20px;
       -webkit-backdrop-filter: var(--gl-alias-vibrancy-base, blur(20px) saturate(180%));
