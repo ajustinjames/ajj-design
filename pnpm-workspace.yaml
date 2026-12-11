@@ -5,3 +5,8 @@ packages:
 # on any dependency with a build script that isn't listed here.
 allowBuilds:
   esbuild: true
+
+# The bundled glob dependency still requests an affected major version.
+overrides:
+  '@bundled-es-modules/glob@13.0.6>glob': 14.0.6
+  'glob@14.0.6>minimatch': 11.0.8
