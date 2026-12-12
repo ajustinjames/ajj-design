@@ -53,6 +53,11 @@
       "development": "./dist/development/ds-code/ds-code.js",
       "default": "./dist/ds-code/ds-code.js"
     },
+    "./disclosure": {
+      "types": "./dist/ds-disclosure/ds-disclosure.d.ts",
+      "development": "./dist/development/ds-disclosure/ds-disclosure.js",
+      "default": "./dist/ds-disclosure/ds-disclosure.js"
+    },
     "./divider": {
       "types": "./dist/ds-divider/ds-divider.d.ts",
       "development": "./dist/development/ds-divider/ds-divider.js",
@@ -93,10 +98,25 @@
       "development": "./dist/development/ds-radio/ds-radio.js",
       "default": "./dist/ds-radio/ds-radio.js"
     },
+    "./segment": {
+      "types": "./dist/ds-segment/ds-segment.d.ts",
+      "development": "./dist/development/ds-segment/ds-segment.js",
+      "default": "./dist/ds-segment/ds-segment.js"
+    },
+    "./segmented-control": {
+      "types": "./dist/ds-segmented-control/ds-segmented-control.d.ts",
+      "development": "./dist/development/ds-segmented-control/ds-segmented-control.js",
+      "default": "./dist/ds-segmented-control/ds-segmented-control.js"
+    },
     "./select": {
       "types": "./dist/ds-select/ds-select.d.ts",
       "development": "./dist/development/ds-select/ds-select.js",
       "default": "./dist/ds-select/ds-select.js"
+    },
+    "./slider": {
+      "types": "./dist/ds-slider/ds-slider.d.ts",
+      "development": "./dist/development/ds-slider/ds-slider.js",
+      "default": "./dist/ds-slider/ds-slider.js"
     },
     "./spinner": {
       "types": "./dist/ds-spinner/ds-spinner.d.ts",
@@ -107,6 +127,11 @@
       "types": "./dist/ds-tag/ds-tag.d.ts",
       "development": "./dist/development/ds-tag/ds-tag.js",
       "default": "./dist/ds-tag/ds-tag.js"
+    },
+    "./textarea": {
+      "types": "./dist/ds-textarea/ds-textarea.d.ts",
+      "development": "./dist/development/ds-textarea/ds-textarea.js",
+      "default": "./dist/ds-textarea/ds-textarea.js"
     },
     "./toggle": {
       "types": "./dist/ds-toggle/ds-toggle.d.ts",

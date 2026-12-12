@@ -27,10 +27,10 @@ Adding these 12 components to the **Shared Core** closes those gaps while keepin
 
 | Component | Native Element / Pattern | Key Attributes & Slots |
 |---|---|---|
-| **`*-textarea`** | Wraps `<textarea>` (`AriaAssociationController`) | `state` (`default` \| `error` \| `success`), `resize` (`vertical` \| `none` \| `both`), `disabled`, `label-for`; slots: `label`, default (`<textarea>`). |
-| **`*-slider`** | Wraps `<input type="range">` | `disabled`, `size` (`sm` \| `md`), `show-ticks` (optional); slots: `label`, default (`<input type="range">`), `value`. |
-| **`*-disclosure`** | Wraps `<details>` + `<summary>` | `variant` (`default` \| `bordered`), `disabled`; styles open/closed indicator purely via `:has(details[open])` or slotted attribute reflection; zero JS toggle state. |
-| **`*-segmented-control`** | Wraps a `<input type="radio">` group inside `<fieldset>` / `role="radiogroup"` | `size` (`sm` \| `md`), `disabled`, `full-width`; mirrors checked option styling cleanly without owning selection state. |
+| **`*-textarea`** | Wraps `<textarea>` (stacked header label bar, idempotent `slotchange` + `connectedCallback` label wiring) | `state` (`default` \| `error` \| `success`), `resize` (`vertical` \| `none` \| `both`, default `vertical`), `disabled`, `label-for`; slots: `label`, default (`<textarea>`). |
+| **`*-slider`** | Transparent full-overlay `<input type="range">` + shadow track/fill/thumb (`SlottedInputController` + `MutationObserver`, logical RTL props) | `disabled`, `size` (`sm` \| `md`), `show-ticks` (boolean, capped at 41 `<span>` ticks — zero gradients); slots: `label`, default (`<input type="range">`), `value`. |
+| **`*-disclosure`** | Shadow native `<details>` + `<summary>` (re-dispatches non-bubbling `ToggleEvent` `toggle` from host) | `open` (boolean), `variant` (`default` \| `bordered`), `disabled`; slots: `summary`, default. |
+| **`*-segmented-control`** + **`*-segment`** | Two-tag zero-JS composition: group shell + item shell (`appearance: none` slotted `<input type="radio">` behind `<label>` so all states use live native pseudo-classes) | Group: `size` (`sm` \| `md`), `full-width` (boolean), `disabled`; Segment: wraps `<input type="radio">` + `<label for>`. |
 
 ### Batch 2B — Top-Layer & Structured Data Shells
 
@@ -59,7 +59,7 @@ Adding these 12 components to the **Shared Core** closes those gaps while keepin
 | `textarea` | Carved `#F0F0EC` idle → `#FFFFFF` focus, `0px`, 1px border | Frosted translucent well, rounded corners, accent focus halo | Warm paper surface, hairline frame, comfortable `1.6` leading |
 | `slider` | Square track & rectangular `#FF4F00` thumb with offset shadow | Frosted pill track, translucent glass thumb with specular rim | Thin ink rule track, sharp vertical tick or oxblood square thumb |
 | `disclosure` | Sharp bordered header with monospace `+`/`−` or `▸` indicator | Rounded glass panel with smooth spring chevron rotation | Hairline top/bottom rules, small-caps summary, quiet fade |
-| `segmented-control` | Sharp joined cells, solid ink/orange active fill | Frosted glass track with specular floating active capsule | Hairline-ruled tabs with heavy underline or inverted ink fill |
+| `segmented-control` | Sharp joined cells, raised `surface-bg` active cell with offset shadow + orange bottom bar | Frosted glass track with specular floating active capsule | Hairline-ruled frame with heavy ink bottom border on active segment, small caps |
 | `dialog` | Hard-cast heavy offset shadow, sharp 1px border, flat dim backdrop | Strong vibrancy blur surface (`--gl-alias-vibrancy-strong`), specular rim | Double-rule frame on warm paper, understated dim backdrop, no shadow |
 | `table` | High-density 4px grid, crisp 1px borders, mono headers | Rounded translucent container, hairline row dividers | Broadsheet table: horizontal hairline rules only, heavy top/bottom rules, small-caps headers, tabular lining figures |
 | `kbd` | Mechanical keycap with `1px 1px 0` hard offset shadow, JetBrains Mono | Soft translucent rounded keycap with inset top highlight | Hairline-boxed `Source Code Pro` keycap, no shadow |

@@ -4,28 +4,26 @@ export interface SlottedInputOptions {
   /** Selector for the slotted native input, e.g. `input[type="checkbox"]`. */
   selector: string;
   /**
-   * Where to observe `change`. `host` sees only the slotted input's own
+   * Where to observe input events. `host` sees only the slotted input's own
    * events. `root` sees every input in the tree, which radios need: selecting
    * one radio unchecks the rest of its group without firing `change` on them.
    * Use `root` only when peers matter, since every control listening there
-   * runs on every `change` in the tree.
+   * runs on every event in the tree.
    */
   scope: 'host' | 'root';
+  /** Event types to observe (defaults to `['change']`). */
+  events?: readonly string[];
+  /** Optional attribute names on the slotted input to observe via MutationObserver. */
+  observeAttributes?: readonly string[];
   /** Copy state from the native input onto the host. */
   sync: (input: HTMLInputElement) => void;
 }
 
 /**
  * Keeps a visual-shell host in step with the native input slotted into it.
- * Re-reads the input on `change`, on slot changes (inputs added or replaced
- * after connect), and after a form `reset`, which restores values without
- * firing `change`. Call `sync` from the host's `slotchange` handler.
- *
- * Both events are observed in the capture phase:
- * - `change` on the host or its root (see `scope`). Capturing means the host
- *   is already in sync when `change` handlers on the host or its form run.
- * - `reset` on the root, so a form handler that stops its propagation can't
- *   hide it.
+ * Re-reads the input on configured events, on slot changes (inputs added or
+ * replaced after connect), after a form `reset`, and optionally when
+ * declarative attributes mutate. Call `sync` from the host's `slotchange` handler.
  *
  * Internal: not exported from the package.
  */
@@ -33,7 +31,9 @@ export class SlottedInputController implements ReactiveController {
   #host: ReactiveControllerHost & HTMLElement;
   #opts: SlottedInputOptions;
   #root: Node | null = null;
-  #changeTarget: EventTarget | null = null;
+  #eventTarget: EventTarget | null = null;
+  #observedInput: HTMLInputElement | null = null;
+  #observer: MutationObserver | null = null;
   #resetTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: ReactiveControllerHost & HTMLElement, opts: SlottedInputOptions) {
@@ -42,8 +42,28 @@ export class SlottedInputController implements ReactiveController {
     host.addController(this);
   }
 
+  get #events(): readonly string[] {
+    return this.#opts.events ?? ['change'];
+  }
+
+  #bindObserver(input: HTMLInputElement | null): void {
+    if (!this.#opts.observeAttributes?.length) return;
+    if (this.#observedInput === input) return;
+    this.#observer?.disconnect();
+    this.#observedInput = input;
+    if (!input) return;
+    if (!this.#observer) {
+      this.#observer = new MutationObserver(() => this.sync());
+    }
+    this.#observer.observe(input, {
+      attributes: true,
+      attributeFilter: [...this.#opts.observeAttributes],
+    });
+  }
+
   sync = (): void => {
     const input = this.#host.querySelector<HTMLInputElement>(this.#opts.selector);
+    this.#bindObserver(input);
     if (input) this.#opts.sync(input);
   };
 
@@ -56,17 +76,25 @@ export class SlottedInputController implements ReactiveController {
 
   hostConnected(): void {
     this.#root = this.#host.getRootNode();
-    this.#changeTarget = this.#opts.scope === 'root' ? this.#root : this.#host;
-    this.#changeTarget.addEventListener('change', this.sync, { capture: true });
+    this.#eventTarget = this.#opts.scope === 'root' ? this.#root : this.#host;
+    for (const type of this.#events) {
+      this.#eventTarget.addEventListener(type, this.sync, { capture: true });
+    }
     this.#root.addEventListener('reset', this.#onReset, { capture: true });
     this.sync();
   }
 
   hostDisconnected(): void {
-    this.#changeTarget?.removeEventListener('change', this.sync, { capture: true });
-    this.#changeTarget = null;
+    if (this.#eventTarget) {
+      for (const type of this.#events) {
+        this.#eventTarget.removeEventListener(type, this.sync, { capture: true });
+      }
+      this.#eventTarget = null;
+    }
     this.#root?.removeEventListener('reset', this.#onReset, { capture: true });
     this.#root = null;
+    this.#observer?.disconnect();
+    this.#observedInput = null;
     clearTimeout(this.#resetTimer);
   }
 }
