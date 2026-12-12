@@ -1,9 +1,16 @@
-import { LitElement, html, css, nothing } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { LitElement, html, css, nothing, type PropertyDeclarations } from 'lit';
 
-@customElement('hl-breadcrumb')
 export class DsBreadcrumb extends LitElement {
-  @state() private _items: Element[] = [];
+  static properties: PropertyDeclarations = {
+    _items: { state: true },
+  };
+
+  private declare _items: Element[];
+
+  constructor() {
+    super();
+    this._items = [];
+  }
 
   static styles = css`
     :host { display: block; }
@@ -56,6 +63,10 @@ export class DsBreadcrumb extends LitElement {
       </nav>
     `;
   }
+}
+
+if (!customElements.get('hl-breadcrumb')) {
+  customElements.define('hl-breadcrumb', DsBreadcrumb);
 }
 
 declare global {

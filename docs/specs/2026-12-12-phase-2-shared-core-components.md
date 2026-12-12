@@ -1,0 +1,82 @@
+# Phase 2: Shared Core Component Expansion (All 3 Systems)
+
+- **Date:** 2026-12-12
+- **Status:** Approved
+- **Tracking Issue:** `#65` (https://github.com/ajustinjames/ajj-design/issues/65)
+- **Depends On:** [Phase 1: Lightweight Runtime, Build Pipeline & Performance/Storage Gates](./2026-12-12-phase-1-lightweight-runtime-and-budgets.md)
+- **Related:** [Architecture Decisions & Learnings](./2026-12-12-architecture-decisions-and-learnings.md)
+
+## Context & Why
+
+All three systems (`hardline`, `glassline`, `inkline`) currently ship the same 21 foundational atoms. Real applications quickly hit missing essentials — multiline text inputs, range sliders, collapsible disclosures, modal dialogs, data tables, tab bars, popovers/menus, segmented switches, keyboard keycaps, loading skeletons, toasts, and pagination.
+
+Adding these 12 components to the **Shared Core** closes those gaps while keeping a single predictable API across all three design systems.
+
+## Decisions & Rationale
+
+1. **Strict Shared-Core API Parity:** Every component in Phase 2 ships in `hardline` (`hl-*`), `glassline` (`gl-*`), and `inkline` (`il-*`) with identical tag suffixes, attributes, defaults, slots, `::part` names, and events.
+2. **Native HTML First:** Wherever a native HTML primitive exists (`<textarea>`, `<input type="range">`, `<details>`/`<summary>`, `<dialog>`, `<table>`, `<nav>`, `<kbd>`, Popover API), the component wraps it as a visual shell rather than re-implementing browser focus/a11y/top-layer mechanics in JS.
+3. **Ship in Three Focused Batches (2A → 2B → 2C):** Grouping by architectural complexity keeps PRs reviewable, isolates risk (native top-layer and composite keyboard navigation come after simple form/disclosure shells), and ensures each batch passes `test:size` and `test:perf` before moving on.
+4. **Built on Phase 1 Patterns:** Every new component uses native `static properties`, guarded `customElements.define`, shared `CSSResult` partials, a dedicated subpath export (`./<name>`), explicit barrel import + export in `src/index.ts`, and an entry in `size-budgets.json`.
+
+---
+
+## Component Batches & Contracts
+
+### Batch 2A — Zero-State Form & Disclosure Shells
+
+| Component | Native Element / Pattern | Key Attributes & Slots |
+|---|---|---|
+| **`*-textarea`** | Wraps `<textarea>` (`AriaAssociationController`) | `state` (`default` \| `error` \| `success`), `resize` (`vertical` \| `none` \| `both`), `disabled`, `label-for`; slots: `label`, default (`<textarea>`). |
+| **`*-slider`** | Wraps `<input type="range">` | `disabled`, `size` (`sm` \| `md`), `show-ticks` (optional); slots: `label`, default (`<input type="range">`), `value`. |
+| **`*-disclosure`** | Wraps `<details>` + `<summary>` | `variant` (`default` \| `bordered`), `disabled`; styles open/closed indicator purely via `:has(details[open])` or slotted attribute reflection; zero JS toggle state. |
+| **`*-segmented-control`** | Wraps a `<input type="radio">` group inside `<fieldset>` / `role="radiogroup"` | `size` (`sm` \| `md`), `disabled`, `full-width`; mirrors checked option styling cleanly without owning selection state. |
+
+### Batch 2B — Top-Layer & Structured Data Shells
+
+| Component | Native Element / Pattern | Key Attributes & Slots |
+|---|---|---|
+| **`*-dialog`** | Wraps native `<dialog>` | `size` (`sm` \| `md` \| `lg`); styles the dialog box, `::backdrop`, and `header` / default / `footer` slots. Consumer controls `.showModal()` / `.close()`. |
+| **`*-popover`** | Wraps native Popover API (`popover="auto"` / `"manual"`) | `placement` (`bottom-start` \| `bottom-end` \| `top-start` \| `top-end`), `variant` (`panel` \| `menu`); uses CSS Anchor Positioning where supported with lightweight lazy fallback (listeners attached only while open). |
+| **`*-table`** | Wraps native `<table>` | `density` (`compact` \| `default`), `striped` (boolean), `sticky-header` (boolean); responsive horizontal scroll wrapper with accessible caption styling. |
+| **`*-tabs`** | Slotted `role="tablist"` / `role="tab"` / `role="tabpanel"` shell | `variant` (`line` \| `enclosed`), `size` (`sm` \| `md`); styles active/inactive tabs via `[aria-selected="true"]` so consumers (or a lightweight headless primitive) keep full control of active tab state. |
+
+### Batch 2C — Utility & Feedback Atoms
+
+| Component | Native Element / Pattern | Key Attributes & Slots |
+|---|---|---|
+| **`*-kbd`** | Wraps `<kbd>` (or inline text) | `size` (`sm` \| `md`); pure visual shell, zero reactive state. |
+| **`*-skeleton`** | Pure presentational placeholder | `shape` (`text` \| `block` \| `circle` — with `0px` override in Hardline/Inkline unless avatar-matched), `width`, `height`, `animated` (disabled under `prefers-reduced-motion`). |
+| **`*-toast`** | Visual shell for transient notifications | `tone` (`info` \| `success` \| `warning` \| `error`), `dismissible`; slots: `header`, default, `action`, `dismiss`. Consumer owns queue, timers, and `aria-live` region mounting. |
+| **`*-pagination`** | Wraps `<nav aria-label="...">` + slotted `<a>`/`<button>` items | `size` (`sm` \| `md`); styles current page via `[aria-current="page"]` and disabled prev/next controls cleanly. |
+
+---
+
+## Cross-System Aesthetic Translation
+
+| Component | Hardline (`hl-*`) | Glassline (`gl-*`) | Inkline (`il-*`) |
+|---|---|---|---|
+| `textarea` | Carved `#F0F0EC` idle → `#FFFFFF` focus, `0px`, 1px border | Frosted translucent well, rounded corners, accent focus halo | Warm paper surface, hairline frame, comfortable `1.6` leading |
+| `slider` | Square track & rectangular `#FF4F00` thumb with offset shadow | Frosted pill track, translucent glass thumb with specular rim | Thin ink rule track, sharp vertical tick or oxblood square thumb |
+| `disclosure` | Sharp bordered header with monospace `+`/`−` or `▸` indicator | Rounded glass panel with smooth spring chevron rotation | Hairline top/bottom rules, small-caps summary, quiet fade |
+| `segmented-control` | Sharp joined cells, solid ink/orange active fill | Frosted glass track with specular floating active capsule | Hairline-ruled tabs with heavy underline or inverted ink fill |
+| `dialog` | Hard-cast heavy offset shadow, sharp 1px border, flat dim backdrop | Strong vibrancy blur surface (`--gl-alias-vibrancy-strong`), specular rim | Double-rule frame on warm paper, understated dim backdrop, no shadow |
+| `table` | High-density 4px grid, crisp 1px borders, mono headers | Rounded translucent container, hairline row dividers | Broadsheet table: horizontal hairline rules only, heavy top/bottom rules, small-caps headers, tabular lining figures |
+| `kbd` | Mechanical keycap with `1px 1px 0` hard offset shadow, JetBrains Mono | Soft translucent rounded keycap with inset top highlight | Hairline-boxed `Source Code Pro` keycap, no shadow |
+| `skeleton` | Flat high-contrast `#E2E2DC` block, `0px`, no gradient shimmer | Rounded frosted pulse respecting `prefers-reduced-motion` | Warm paper-alt block, gentle opacity fade only |
+
+## Learnings & Constraints
+
+- **No invalid `::slotted()` pseudo-elements (Learning from `#22`):** `::slotted(input)::webkit-slider-thumb` and similar pseudo-element chains after `::slotted()` are invalid in CSS. For `slider` and `table`, either style via a light-DOM token/part contract or keep visual chrome on shadow elements/CSS variables verified in Chromium tests.
+- **No gradients in Hardline or Inkline:** `skeleton` must not use `linear-gradient` shimmers in Hardline or Inkline; use subtle opacity pulses or solid stepped blocks instead.
+- **Dark mode contrast (`#10`, `#11`, `#21`):** Every new component must be verified in both light and dark themes with WCAG AA text contrast (4.5:1) and 3:1 control border contrast.
+- **Storybook & `ds-*` filenames:** Keep `src/ds-<name>/ds-<name>.ts`, `test/ds-<name>.test.ts`, `test/ds-<name>.screenshot.ts`, and `stories/ds-<name>.stories.ts` conventions across all three systems.
+
+## Verification & Acceptance Criteria
+
+Per batch (2A, 2B, 2C), before merging:
+- [ ] All components in the batch are implemented across `hardline`, `glassline`, and `inkline` with identical public APIs.
+- [ ] Each component has behavioral/a11y tests (`web-test-runner`), light & dark screenshot tests, and Storybook stories.
+- [ ] Each component is exported both in `src/index.ts` (explicit side-effect import + re-export) and as a subpath export in `package.json`.
+- [ ] `pnpm test`, `pnpm test:size`, `pnpm test:perf`, `pnpm release:dry-run`, and `pnpm build-storybook` pass.
+- [ ] Inkline batch passes `packages/inkline-components/test/foundations/design-constraints.test.ts`.

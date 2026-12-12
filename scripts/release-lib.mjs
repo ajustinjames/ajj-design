@@ -130,6 +130,12 @@ export function isVersionPublished(pkgName, version) {
 }
 
 
+// Root-level build files that directly shape the emitted npm dist/ of every system.
+export const SHARED_SHIPPED = new Set([
+  'scripts/build-components.mjs',
+  'tsconfig.base.json',
+]);
+
 // Paths inside a package directory that never reach the published tarball.
 const NOT_SHIPPED = [
   /^test\//,
@@ -148,9 +154,17 @@ export function shippedSystemOf(file) {
   return NOT_SHIPPED.some((pattern) => pattern.test(rest)) ? null : system;
 }
 
+/** Whether a changed file affects the published packages of `system`. */
+export function affectsSystem(file, system) {
+  return SHARED_SHIPPED.has(file) || shippedSystemOf(file) === system;
+}
+
 /** Systems whose published packages are affected by a list of changed files. */
 export function changedSystems(files, systems) {
   const known = new Set(systems);
+  if (files.some((file) => SHARED_SHIPPED.has(file))) {
+    return new Set(known);
+  }
   return new Set(files.map(shippedSystemOf).filter((system) => system && known.has(system)));
 }
 

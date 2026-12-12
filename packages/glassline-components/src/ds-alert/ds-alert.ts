@@ -1,13 +1,12 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('gl-alert')
 export class DsAlert extends LitElement {
   static styles = css`
     :host {
       display: block;
       position: relative;
       overflow: hidden;
+      contain: layout style;
       --gl-alert-tone-color: var(--gl-global-color-accent, #0A84FF);
       background: var(--gl-alert-bg, var(--gl-alias-surface-bg, rgba(255, 255, 255, 0.55)));
       border: 1px solid var(--gl-alias-surface-border, rgba(255, 255, 255, 0.35));
@@ -56,11 +55,22 @@ export class DsAlert extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) tone: 'info' | 'success' | 'warning' | 'error' = 'info';
+  static properties: PropertyDeclarations = {
+    tone: { type: String, reflect: true },
+  };
+
+  declare tone: 'info' | 'success' | 'warning' | 'error';
 
   constructor() {
     super();
-    this.setAttribute('role', 'alert');
+    this.tone = 'info';
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'alert');
+    }
   }
 
   render() {
@@ -72,6 +82,10 @@ export class DsAlert extends LitElement {
       <div class="actions"><slot name="actions"></slot></div>
     `;
   }
+}
+
+if (!customElements.get('gl-alert')) {
+  customElements.define('gl-alert', DsAlert);
 }
 
 declare global {

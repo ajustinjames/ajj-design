@@ -1,9 +1,7 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
 const SIZES: Record<string, string> = { sm: '24px', md: '40px', lg: '64px' };
 
-@customElement('hl-avatar')
 export class DsAvatar extends LitElement {
   static styles = css`
     :host {
@@ -31,9 +29,21 @@ export class DsAvatar extends LitElement {
     slot[name='image'] { display: contents; }
   `;
 
-  @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
-  @property({ type: String }) initials?: string;
-  @state() private _mode: 'image' | 'initials' | 'empty' = 'empty';
+  static properties: PropertyDeclarations = {
+    size: { type: String, reflect: true },
+    initials: { type: String },
+    _mode: { state: true },
+  };
+
+  declare size: 'sm' | 'md' | 'lg';
+  declare initials?: string;
+  private declare _mode: 'image' | 'initials' | 'empty';
+
+  constructor() {
+    super();
+    this.size = 'md';
+    this._mode = 'empty';
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -70,6 +80,10 @@ export class DsAvatar extends LitElement {
       ${this._mode === 'initials' ? html`<span class="initials">${this.initials}</span>` : ''}
     `;
   }
+}
+
+if (!customElements.get('hl-avatar')) {
+  customElements.define('hl-avatar', DsAvatar);
 }
 
 declare global {

@@ -1,7 +1,5 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('il-divider')
 export class DsDivider extends LitElement {
   static styles = css`
     :host {
@@ -28,17 +26,34 @@ export class DsDivider extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) orientation: 'horizontal' | 'vertical' = 'horizontal';
-  @property({ type: String, reflect: true }) tone: 'default' | 'muted' = 'default';
+  static properties: PropertyDeclarations = {
+    orientation: { type: String, reflect: true },
+    tone: { type: String, reflect: true },
+  };
+
+  declare orientation: 'horizontal' | 'vertical';
+  declare tone: 'default' | 'muted';
 
   constructor() {
     super();
-    this.setAttribute('role', 'separator');
+    this.orientation = 'horizontal';
+    this.tone = 'default';
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'separator');
+    }
   }
 
   render() {
     return html``;
   }
+}
+
+if (!customElements.get('il-divider')) {
+  customElements.define('il-divider', DsDivider);
 }
 
 declare global {

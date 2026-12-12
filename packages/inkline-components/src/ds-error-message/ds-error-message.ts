@@ -1,8 +1,6 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 import { AriaAssociationController } from '../foundations/aria-association-controller.js';
 
-@customElement('il-error-message')
 export class DsErrorMessage extends LitElement {
   static styles = css`
     :host {
@@ -22,7 +20,11 @@ export class DsErrorMessage extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) for?: string;
+  static properties: PropertyDeclarations = {
+    for: { type: String, reflect: true },
+  };
+
+  declare for?: string;
 
   #aria = new AriaAssociationController(this, {
     attribute: 'aria-errormessage',
@@ -33,6 +35,10 @@ export class DsErrorMessage extends LitElement {
   render() {
     return html`<slot></slot>`;
   }
+}
+
+if (!customElements.get('il-error-message')) {
+  customElements.define('il-error-message', DsErrorMessage);
 }
 
 declare global {

@@ -1,7 +1,5 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('gl-tag')
 export class DsTag extends LitElement {
   static styles = css`
     :host {
@@ -34,7 +32,16 @@ export class DsTag extends LitElement {
     }
   `;
 
-  @property({ type: Boolean, reflect: true }) dismissible = false;
+  static properties: PropertyDeclarations = {
+    dismissible: { type: Boolean, reflect: true },
+  };
+
+  declare dismissible: boolean;
+
+  constructor() {
+    super();
+    this.dismissible = false;
+  }
 
   render() {
     return html`
@@ -42,6 +49,10 @@ export class DsTag extends LitElement {
       ${this.dismissible ? html`<slot name="dismiss"></slot>` : ''}
     `;
   }
+}
+
+if (!customElements.get('gl-tag')) {
+  customElements.define('gl-tag', DsTag);
 }
 
 declare global {

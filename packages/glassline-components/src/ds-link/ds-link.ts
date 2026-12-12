@@ -1,9 +1,10 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 
-@customElement('gl-link')
 export class DsLink extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: inline;
     }
@@ -29,13 +30,27 @@ export class DsLink extends LitElement {
     :host([tone='accent']) ::slotted(a) {
       color: var(--gl-global-color-accent, #0A84FF);
     }
-  `;
+  `,
+  ];
 
-  @property({ type: String, reflect: true }) tone: 'default' | 'muted' | 'accent' = 'default';
+  static properties: PropertyDeclarations = {
+    tone: { type: String, reflect: true },
+  };
+
+  declare tone: 'default' | 'muted' | 'accent';
+
+  constructor() {
+    super();
+    this.tone = 'default';
+  }
 
   render() {
     return html`<slot></slot>`;
   }
+}
+
+if (!customElements.get('gl-link')) {
+  customElements.define('gl-link', DsLink);
 }
 
 declare global {

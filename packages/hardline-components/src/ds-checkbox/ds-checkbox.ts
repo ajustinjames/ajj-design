@@ -1,20 +1,12 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { choiceControl } from '../foundations/shared-styles.js';
 
-@customElement('hl-checkbox')
 export class DsCheckbox extends LitElement {
-  static styles = css`
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      cursor: pointer;
-    }
+  static styles = [
+    choiceControl,
+    css`
     :host([disabled]) {
-      pointer-events: none;
       opacity: var(--hl-checkbox-disabled-opacity, var(--hl-alias-action-disabled-opacity, 0.4));
-      cursor: not-allowed;
     }
     .indicator {
       width: 16px;
@@ -57,11 +49,6 @@ export class DsCheckbox extends LitElement {
       outline-offset: 2px;
     }
     ::slotted(input[type='checkbox']) {
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      margin: 0;
-      cursor: pointer;
       width: 16px;
       height: 16px;
     }
@@ -71,12 +58,27 @@ export class DsCheckbox extends LitElement {
       color: var(--hl-alias-text-main, #1A1A1A);
       cursor: pointer;
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) indeterminate = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    checked: { type: Boolean, reflect: true },
+    indeterminate: { type: Boolean, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
 
+  declare checked: boolean;
+  declare indeterminate: boolean;
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.checked = false;
+    this.indeterminate = false;
+    this.disabled = false;
+  }
+
+  #input: HTMLInputElement | null = null;
   #onChange = (e: Event) => {
     const native = e.target as HTMLInputElement;
     this.checked = native.checked;
@@ -85,17 +87,18 @@ export class DsCheckbox extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    const native = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    if (native) {
-      this.checked = native.checked;
-      this.indeterminate = native.indeterminate;
-      native.addEventListener('change', this.#onChange);
+    this.#input = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (this.#input) {
+      this.checked = this.#input.checked;
+      this.indeterminate = this.#input.indeterminate;
+      this.#input.addEventListener('change', this.#onChange);
     }
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.querySelector<HTMLInputElement>('input[type="checkbox"]')?.removeEventListener('change', this.#onChange);
+    this.#input?.removeEventListener('change', this.#onChange);
+    this.#input = null;
   }
 
   render() {
@@ -104,6 +107,10 @@ export class DsCheckbox extends LitElement {
       <slot></slot>
     `;
   }
+}
+
+if (!customElements.get('hl-checkbox')) {
+  customElements.define('hl-checkbox', DsCheckbox);
 }
 
 declare global {

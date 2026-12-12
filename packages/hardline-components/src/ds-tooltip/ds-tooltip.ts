@@ -1,8 +1,6 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 import { AriaAssociationController } from '../foundations/aria-association-controller.js';
 
-@customElement('hl-tooltip')
 export class DsTooltip extends LitElement {
   static styles = css`
     :host { display: contents; }
@@ -22,11 +20,27 @@ export class DsTooltip extends LitElement {
     [role="tooltip"].visible { display: block; }
   `;
 
-  @property({ type: String, reflect: true }) for?: string;
-  @property({ type: String, reflect: true }) placement: 'top' | 'bottom' | 'left' | 'right' = 'top';
-  @state() private _visible = false;
-  @state() private _x = 0;
-  @state() private _y = 0;
+  static properties: PropertyDeclarations = {
+    for: { type: String, reflect: true },
+    placement: { type: String, reflect: true },
+    _visible: { state: true },
+    _x: { state: true },
+    _y: { state: true },
+  };
+
+  declare for?: string;
+  declare placement: 'top' | 'bottom' | 'left' | 'right';
+  private declare _visible: boolean;
+  private declare _x: number;
+  private declare _y: number;
+
+  constructor() {
+    super();
+    this.placement = 'top';
+    this._visible = false;
+    this._x = 0;
+    this._y = 0;
+  }
 
   #aria = new AriaAssociationController(this, {
     attribute: 'aria-describedby',
@@ -34,12 +48,19 @@ export class DsTooltip extends LitElement {
   });
 
   #anchor: HTMLElement | null = null;
+  #ac: AbortController | null = null;
+  #raf = 0;
   #onEnter = () => this.#show();
   #onLeave = () => this.#hide();
   #onFocusIn = () => this.#show();
   #onFocusOut = () => this.#hide();
-  #onScroll = () => this._visible && this.#reposition();
-  #onResize = () => this._visible && this.#reposition();
+  #onViewportChange = () => {
+    if (!this._visible || this.#raf) return;
+    this.#raf = requestAnimationFrame(() => {
+      this.#raf = 0;
+      if (this._visible) this.#reposition();
+    });
+  };
   #onKeydown = (e: KeyboardEvent) => { if (e.key === 'Escape') this.#hide(); };
 
   connectedCallback(): void {
@@ -52,10 +73,12 @@ export class DsTooltip extends LitElement {
     this.#detachAnchor();
   }
 
-  updated(changed: Map<string, unknown>): void {
-    if (changed.has('for')) {
+  willUpdate(changed: Map<string, unknown>): void {
+    if (changed.has('for') && this.hasUpdated) {
       this.#detachAnchor();
-      this.#attachAnchor();
+      if (this.isConnected) {
+        this.#attachAnchor();
+      }
     }
   }
 
@@ -68,30 +91,41 @@ export class DsTooltip extends LitElement {
     this.#anchor.addEventListener('mouseleave', this.#onLeave);
     this.#anchor.addEventListener('focusin', this.#onFocusIn);
     this.#anchor.addEventListener('focusout', this.#onFocusOut);
-    document.addEventListener('keydown', this.#onKeydown);
-    window.addEventListener('scroll', this.#onScroll, { capture: true, passive: true });
-    window.addEventListener('resize', this.#onResize, { passive: true });
   }
 
   #detachAnchor(): void {
+    this.#hide();
     if (!this.#anchor) return;
     this.#anchor.removeEventListener('mouseenter', this.#onEnter);
     this.#anchor.removeEventListener('mouseleave', this.#onLeave);
     this.#anchor.removeEventListener('focusin', this.#onFocusIn);
     this.#anchor.removeEventListener('focusout', this.#onFocusOut);
-    document.removeEventListener('keydown', this.#onKeydown);
-    window.removeEventListener('scroll', this.#onScroll, { capture: true });
-    window.removeEventListener('resize', this.#onResize);
     this.#anchor = null;
   }
 
   #show(): void {
+    if (!this.#anchor) return;
+    if (!this.#ac) {
+      this.#ac = new AbortController();
+      const { signal } = this.#ac;
+      document.addEventListener('keydown', this.#onKeydown, { signal });
+      window.addEventListener('scroll', this.#onViewportChange, { capture: true, passive: true, signal });
+      window.addEventListener('resize', this.#onViewportChange, { passive: true, signal });
+    }
     this._visible = true;
     this.#reposition();
-    void this.updateComplete.then(() => this.#reposition());
+    void this.updateComplete.then(() => {
+      if (this._visible) this.#reposition();
+    });
   }
 
   #hide(): void {
+    this.#ac?.abort();
+    this.#ac = null;
+    if (this.#raf) {
+      cancelAnimationFrame(this.#raf);
+      this.#raf = 0;
+    }
     this._visible = false;
   }
 
@@ -131,6 +165,10 @@ export class DsTooltip extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('hl-tooltip')) {
+  customElements.define('hl-tooltip', DsTooltip);
 }
 
 declare global {

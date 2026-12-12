@@ -1,17 +1,23 @@
 import { fixture, html, expect } from '@open-wc/testing';
-import { LitElement } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, type PropertyDeclarations } from 'lit';
 import { AriaAssociationController } from '../../src/foundations/aria-association-controller.js';
 
 // Minimal host element for testing the controller
-@customElement('test-host')
 class TestHost extends LitElement {
-  @property({ type: String }) for?: string;
+  static properties: PropertyDeclarations = {
+    for: { type: String },
+  };
+
+  declare for?: string;
 
   #aria = new AriaAssociationController(this, {
     attribute: 'aria-labelledby',
     target: () => this.for,
   });
+}
+
+if (!customElements.get('test-host')) {
+  customElements.define('test-host', TestHost);
 }
 
 describe('AriaAssociationController', () => {

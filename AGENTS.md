@@ -39,6 +39,18 @@ pnpm build-storybook
 # Verify package manifests are safe to publish
 pnpm verify:publish-metadata
 
+# Sync and check per-component subpath exports in package.json
+pnpm sync:exports
+pnpm sync:exports:check
+
+# Storage, size budgets & dual-bundler tree-shaking checks
+pnpm test:size
+pnpm test:size:update                            # regenerate size-budgets.json after intentional shifts
+
+# Production dist registration/reactivity smoke tests & runtime perf/leak checks
+pnpm test:dist
+pnpm test:perf
+
 # Release tooling (see Release Workflow)
 pnpm test:release                                # unit tests for the release logic
 pnpm release:plan --labels '["minor"]'           # preview a label against HEAD^1..HEAD
@@ -66,8 +78,9 @@ repo never stores a real version.
     dependency PRs normally get no label.
 - "Changed" means the PR touches files that ship in the npm package:
   `src/`, `tokens.json`, `sd.config.js`, `tsconfig.build.json`, `package.json`,
-  `README.md`. Changes under `test/` or `stories/`, or to test configs, don't
-  count, so a `patch` label on a tests-only PR fails `release-check`.
+  `README.md`, or shared build files (`scripts/build-components.mjs`,
+  `tsconfig.base.json`). Changes under `test/` or `stories/`, or to test configs,
+  don't count, so a `patch` label on a tests-only PR fails `release-check`.
 - A system's tokens and components packages always release together at the
   same version.
 - `release-check.yml` runs on every PR, including label changes. It writes a
@@ -219,7 +232,7 @@ names, custom-element prefixes, and doc references.
 
 ### Component conventions
 
-- All hardline components extend `LitElement` with `@customElement('hl-*')`.
+- All hardline components extend `LitElement` with native `static properties: PropertyDeclarations` and guarded `customElements.define('hl-*', ...)` (no TypeScript experimental decorators).
 - All Lit properties that affect style use `reflect: true` so `:host([attr])` CSS selectors work.
 - Styling lives entirely in `static styles` using CSS custom properties that fall back to alias token vars, which fall back to hard-coded values: `var(--hl-btn-bg, var(--hl-alias-action-bg, #FFFFFF))`.
 - Components are visual shells only - no internal state management. Slot-based composition (`<slot>`, `<slot name="prefix">`, etc.).
@@ -279,3 +292,11 @@ These apply to `inkline` only. They are checked by
 ### Testing
 
 Tests use `@open-wc/testing` with `@web/test-runner` and Playwright (Chromium). Test files live in `packages/<system>-components/test/` and match `test/**/*.test.ts`. The `tsconfig.test.json` configures esbuild for TypeScript transpilation during test runs.
+
+### Spec-Driven Development
+
+Architecture decisions, component contracts, and multi-PR initiatives are specified in `docs/specs/` before implementation (see `docs/specs/README.md` for the template, lifecycle, and index).
+
+- **Specs capture the *why* and the contract** (decisions, trade-offs, production learnings, public API, acceptance criteria). Keep them tool-agnostic.
+- **GitHub Issues track execution** and link back to their governing spec.
+- Before modifying package exports, build tooling, or adding components, read `docs/specs/2026-12-12-architecture-decisions-and-learnings.md` and the relevant phase spec so prior learnings (such as Rollup/Vite `sideEffects` regressions in `#12`/`#14`) are preserved.

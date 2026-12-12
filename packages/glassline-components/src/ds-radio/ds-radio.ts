@@ -1,20 +1,13 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions, choiceControl } from '../foundations/shared-styles.js';
 
-@customElement('gl-radio')
 export class DsRadio extends LitElement {
-  static styles = css`
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      cursor: pointer;
-    }
+  static styles = [
+    reducedMotionTransitions,
+    choiceControl,
+    css`
     :host([disabled]) {
-      pointer-events: none;
       opacity: 0.4;
-      cursor: not-allowed;
     }
     .indicator {
       width: 16px;
@@ -57,11 +50,6 @@ export class DsRadio extends LitElement {
         var(--gl-alias-shadow-inset, inset 0 1px 0 rgba(255, 255, 255, 0.6));
     }
     ::slotted(input[type='radio']) {
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      margin: 0;
-      cursor: pointer;
       width: 16px;
       height: 16px;
     }
@@ -72,27 +60,41 @@ export class DsRadio extends LitElement {
       color: var(--gl-alias-text-main, #1D1D1F);
       cursor: pointer;
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    checked: { type: Boolean, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
 
+  declare checked: boolean;
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.checked = false;
+    this.disabled = false;
+  }
+
+  #input: HTMLInputElement | null = null;
   #onChange = (e: Event) => {
     this.checked = (e.target as HTMLInputElement).checked;
   };
 
   connectedCallback(): void {
     super.connectedCallback();
-    const native = this.querySelector<HTMLInputElement>('input[type="radio"]');
-    if (native) {
-      this.checked = native.checked;
-      native.addEventListener('change', this.#onChange);
+    this.#input = this.querySelector<HTMLInputElement>('input[type="radio"]');
+    if (this.#input) {
+      this.checked = this.#input.checked;
+      this.#input.addEventListener('change', this.#onChange);
     }
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.querySelector<HTMLInputElement>('input[type="radio"]')?.removeEventListener('change', this.#onChange);
+    this.#input?.removeEventListener('change', this.#onChange);
+    this.#input = null;
   }
 
   render() {
@@ -101,6 +103,10 @@ export class DsRadio extends LitElement {
       <slot></slot>
     `;
   }
+}
+
+if (!customElements.get('gl-radio')) {
+  customElements.define('gl-radio', DsRadio);
 }
 
 declare global {

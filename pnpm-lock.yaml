@@ -194,6 +194,12 @@ importers:
       '@storybook/web-components-vite':
         specifier: ^11.0.3
         version: 11.0.3(lit@3.3.3)(storybook@11.0.3(prettier@3.10.1)(react@19.2.5))(typescript@7.0.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2))
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      rolldown:
+        specifier: ^1.4.0
+        version: 1.4.0
       storybook:
         specifier: ^11.0.3
         version: 11.0.3(prettier@3.10.1)(react@19.2.5)

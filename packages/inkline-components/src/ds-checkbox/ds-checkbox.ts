@@ -1,21 +1,14 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions, choiceControl } from '../foundations/shared-styles.js';
 import { SlottedInputController } from '../foundations/slotted-input-controller.js';
 
-@customElement('il-checkbox')
 export class DsCheckbox extends LitElement {
-  static styles = css`
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      cursor: pointer;
-    }
+  static styles = [
+    reducedMotionTransitions,
+    choiceControl,
+    css`
     :host([disabled]) {
-      pointer-events: none;
       opacity: var(--il-checkbox-disabled-opacity, var(--il-alias-action-disabled-opacity, 0.45));
-      cursor: not-allowed;
     }
     .indicator {
       width: 16px;
@@ -64,11 +57,6 @@ export class DsCheckbox extends LitElement {
       outline-offset: var(--il-alias-focus-offset, 2px);
     }
     ::slotted(input[type='checkbox']) {
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      margin: 0;
-      cursor: pointer;
       width: 16px;
       height: 16px;
     }
@@ -82,11 +70,25 @@ export class DsCheckbox extends LitElement {
     @media (prefers-reduced-motion: reduce) {
       .indicator { transition: none; }
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) indeterminate = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    checked: { type: Boolean, reflect: true },
+    indeterminate: { type: Boolean, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  declare checked: boolean;
+  declare indeterminate: boolean;
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.checked = false;
+    this.indeterminate = false;
+    this.disabled = false;
+  }
 
   #input = new SlottedInputController(this, {
     selector: 'input[type="checkbox"]',
@@ -103,6 +105,10 @@ export class DsCheckbox extends LitElement {
       <slot @slotchange=${this.#input.sync}></slot>
     `;
   }
+}
+
+if (!customElements.get('il-checkbox')) {
+  customElements.define('il-checkbox', DsCheckbox);
 }
 
 declare global {

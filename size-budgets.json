@@ -1,0 +1,104 @@
+{
+  "glassline": {
+    "componentsTarball": 25408,
+    "tokensTarball": 3584,
+    "barrelGzip": 8064,
+    "barrelBrotli": 6848,
+    "tokensCssGzip": {
+      "tokens.css": 1152,
+      "tokens-dark.css": 576,
+      "tokens-theme.css": 1152
+    },
+    "componentsGzip": {
+      "./alert": 1280,
+      "./avatar": 1216,
+      "./badge": 1088,
+      "./breadcrumb": 1216,
+      "./btn": 1664,
+      "./card": 1344,
+      "./checkbox": 1536,
+      "./code": 1024,
+      "./divider": 768,
+      "./error-message": 1152,
+      "./helper-text": 1088,
+      "./input": 1920,
+      "./label": 1472,
+      "./link": 1088,
+      "./progress": 1280,
+      "./radio": 1472,
+      "./select": 1344,
+      "./spinner": 960,
+      "./tag": 960,
+      "./toggle": 1408,
+      "./tooltip": 2048
+    }
+  },
+  "hardline": {
+    "componentsTarball": 23104,
+    "tokensTarball": 2944,
+    "barrelGzip": 7040,
+    "barrelBrotli": 6080,
+    "tokensCssGzip": {
+      "tokens.css": 768,
+      "tokens-dark.css": 448,
+      "tokens-theme.css": 768
+    },
+    "componentsGzip": {
+      "./alert": 1024,
+      "./avatar": 1088,
+      "./badge": 832,
+      "./breadcrumb": 896,
+      "./btn": 1472,
+      "./card": 1088,
+      "./checkbox": 1344,
+      "./code": 832,
+      "./divider": 704,
+      "./error-message": 1088,
+      "./helper-text": 1088,
+      "./input": 1664,
+      "./label": 1472,
+      "./link": 768,
+      "./progress": 1088,
+      "./radio": 1216,
+      "./select": 1152,
+      "./spinner": 768,
+      "./tag": 832,
+      "./toggle": 1280,
+      "./tooltip": 1856
+    }
+  },
+  "inkline": {
+    "componentsTarball": 29184,
+    "tokensTarball": 4544,
+    "barrelGzip": 8576,
+    "barrelBrotli": 7424,
+    "tokensCssGzip": {
+      "tokens.css": 1472,
+      "tokens-dark.css": 512,
+      "tokens-theme.css": 1472
+    },
+    "componentsGzip": {
+      "./alert": 1216,
+      "./avatar": 1216,
+      "./badge": 896,
+      "./breadcrumb": 1344,
+      "./btn": 1600,
+      "./card": 1344,
+      "./checkbox": 1600,
+      "./code": 1024,
+      "./divider": 768,
+      "./error-message": 1408,
+      "./helper-text": 1344,
+      "./input": 1856,
+      "./label": 1728,
+      "./link": 1088,
+      "./progress": 1088,
+      "./radio": 1472,
+      "./select": 1152,
+      "./spinner": 896,
+      "./tag": 896,
+      "./toggle": 1600,
+      "./tooltip": 2432
+    }
+  }
+}
