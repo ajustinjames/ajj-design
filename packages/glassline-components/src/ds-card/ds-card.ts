@@ -1,12 +1,14 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 
-@customElement('gl-card')
 export class DsCard extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: block;
       position: relative;
+      contain: layout style;
       font-family: var(--gl-card-font, var(--gl-alias-font-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif));
       color: var(--gl-alias-text-main, #1D1D1F);
       background: var(--gl-card-bg, var(--gl-alias-surface-bg, rgba(255, 255, 255, 0.55)));
@@ -41,10 +43,22 @@ export class DsCard extends LitElement {
         transform: none;
       }
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Number, reflect: true }) elevation: 1 | 2 | 3 = 1;
-  @property({ type: Boolean, reflect: true }) interactive = false;
+  static properties: PropertyDeclarations = {
+    elevation: { type: Number, reflect: true },
+    interactive: { type: Boolean, reflect: true },
+  };
+
+  declare elevation: 1 | 2 | 3;
+  declare interactive: boolean;
+
+  constructor() {
+    super();
+    this.elevation = 1;
+    this.interactive = false;
+  }
 
   render() {
     return html`
@@ -54,6 +68,10 @@ export class DsCard extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('gl-card')) {
+  customElements.define('gl-card', DsCard);
 }
 
 declare global {

@@ -1,21 +1,14 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions, choiceControl } from '../foundations/shared-styles.js';
 import { SlottedInputController } from '../foundations/slotted-input-controller.js';
 
-@customElement('il-toggle')
 export class DsToggle extends LitElement {
-  static styles = css`
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      cursor: pointer;
-    }
+  static styles = [
+    reducedMotionTransitions,
+    choiceControl,
+    css`
     :host([disabled]) {
-      pointer-events: none;
       opacity: var(--il-toggle-disabled-opacity, var(--il-alias-action-disabled-opacity, 0.45));
-      cursor: not-allowed;
     }
     .track {
       width: 36px;
@@ -55,11 +48,6 @@ export class DsToggle extends LitElement {
       outline-offset: var(--il-alias-focus-offset, 2px);
     }
     ::slotted(input[type='checkbox']) {
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      margin: 0;
-      cursor: pointer;
       width: 36px;
       height: 20px;
     }
@@ -72,10 +60,22 @@ export class DsToggle extends LitElement {
     @media (prefers-reduced-motion: reduce) {
       .track, .thumb { transition: none; }
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    checked: { type: Boolean, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  declare checked: boolean;
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.checked = false;
+    this.disabled = false;
+  }
 
   // The native checkbox's own `change` bubbles through the host, so the host
   // doesn't dispatch one of its own.
@@ -94,6 +94,10 @@ export class DsToggle extends LitElement {
       <slot @slotchange=${this.#input.sync}></slot>
     `;
   }
+}
+
+if (!customElements.get('il-toggle')) {
+  customElements.define('il-toggle', DsToggle);
 }
 
 declare global {

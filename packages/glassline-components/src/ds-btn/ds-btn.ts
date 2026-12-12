@@ -1,14 +1,16 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
+
 
 declare global {
   // eslint-disable-next-line no-var
   var __DEV__: boolean | undefined;
 }
 
-@customElement('gl-btn')
 export class DsBtn extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: inline-block;
       transform: translateY(0);
@@ -105,11 +107,25 @@ export class DsBtn extends LitElement {
       align-items: center;
       gap: var(--gl-alias-space-2, 8px);
     }
-  `;
+  `,
+  ];
 
-  @property({ type: String, reflect: true }) variant: 'default' | 'primary' | 'ghost' = 'default';
-  @property({ type: String, reflect: true }) size: 'sm' | 'md' = 'md';
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    variant: { type: String, reflect: true },
+    size: { type: String, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  declare variant: 'default' | 'primary' | 'ghost';
+  declare size: 'sm' | 'md';
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.variant = 'default';
+    this.size = 'md';
+    this.disabled = false;
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -130,6 +146,10 @@ export class DsBtn extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('gl-btn')) {
+  customElements.define('gl-btn', DsBtn);
 }
 
 declare global {

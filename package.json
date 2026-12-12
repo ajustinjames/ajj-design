@@ -8,10 +8,17 @@
   },
   "scripts": {
     "tokens:build": "pnpm -r --filter './packages/*-tokens' build",
+    "components:build": "pnpm -r --filter './packages/*-components' build",
+    "sync:exports": "node scripts/sync-exports.mjs",
+    "sync:exports:check": "node scripts/sync-exports.mjs --check",
     "prestorybook": "pnpm tokens:build",
     "prebuild-storybook": "pnpm tokens:build",
     "verify:publish-metadata": "node scripts/verify-publish-metadata.mjs",
     "test:issues": "node scripts/test-hardline-issue-regressions.mjs",
+    "test:size": "node scripts/test-size.mjs",
+    "test:size:update": "node scripts/test-size.mjs --update",
+    "test:dist": "node scripts/test-dist.mjs",
+    "test:perf": "node scripts/test-perf.mjs",
     "test": "pnpm -r --workspace-concurrency=1 --filter './packages/*-components' test",
     "test:screenshots": "pnpm -r --filter './packages/*-components' test:screenshots",
     "storybook": "storybook dev -p 6006",
@@ -27,6 +34,8 @@
     "@playwright/test": "^1.65.2",
     "@storybook/web-components": "^11.0.3",
     "@storybook/web-components-vite": "^11.0.3",
+    "esbuild": "^0.28.2",
+    "rolldown": "^1.4.0",
     "storybook": "^11.0.3",
     "typescript": "^7.0.2"
   }

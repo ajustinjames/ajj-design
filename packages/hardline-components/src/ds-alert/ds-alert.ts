@@ -1,5 +1,4 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
 const TONE_COLOR_VARS: Record<string, string> = {
   info: 'var(--hl-alias-status-info, #1A1A1A)',
@@ -8,7 +7,6 @@ const TONE_COLOR_VARS: Record<string, string> = {
   error: 'var(--hl-alias-status-error, #CC0000)',
 };
 
-@customElement('hl-alert')
 export class DsAlert extends LitElement {
   static styles = css`
     :host {
@@ -44,11 +42,22 @@ export class DsAlert extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) tone: 'info' | 'success' | 'warning' | 'error' = 'info';
+  static properties: PropertyDeclarations = {
+    tone: { type: String, reflect: true },
+  };
+
+  declare tone: 'info' | 'success' | 'warning' | 'error';
 
   constructor() {
     super();
-    this.setAttribute('role', 'alert');
+    this.tone = 'info';
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'alert');
+    }
   }
 
   render() {
@@ -61,6 +70,10 @@ export class DsAlert extends LitElement {
       <div class="actions"><slot name="actions"></slot></div>
     `;
   }
+}
+
+if (!customElements.get('hl-alert')) {
+  customElements.define('hl-alert', DsAlert);
 }
 
 declare global {

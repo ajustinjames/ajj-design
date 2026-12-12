@@ -1,7 +1,5 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('il-spinner')
 export class DsSpinner extends LitElement {
   static styles = css`
     :host {
@@ -38,8 +36,19 @@ export class DsSpinner extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
-  @property({ type: String }) label = 'Loading';
+  static properties: PropertyDeclarations = {
+    size: { type: String, reflect: true },
+    label: { type: String },
+  };
+
+  declare size: 'sm' | 'md' | 'lg';
+  declare label: string;
+
+  constructor() {
+    super();
+    this.size = 'md';
+    this.label = 'Loading';
+  }
 
   render() {
     return html`
@@ -50,6 +59,10 @@ export class DsSpinner extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('il-spinner')) {
+  customElements.define('il-spinner', DsSpinner);
 }
 
 declare global {

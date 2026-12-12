@@ -10,16 +10,130 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+      "development": "./dist/development/index.js",
+      "default": "./dist/index.js"
+    },
+    "./alert": {
+      "types": "./dist/ds-alert/ds-alert.d.ts",
+      "development": "./dist/development/ds-alert/ds-alert.js",
+      "default": "./dist/ds-alert/ds-alert.js"
+    },
+    "./avatar": {
+      "types": "./dist/ds-avatar/ds-avatar.d.ts",
+      "development": "./dist/development/ds-avatar/ds-avatar.js",
+      "default": "./dist/ds-avatar/ds-avatar.js"
+    },
+    "./badge": {
+      "types": "./dist/ds-badge/ds-badge.d.ts",
+      "development": "./dist/development/ds-badge/ds-badge.js",
+      "default": "./dist/ds-badge/ds-badge.js"
+    },
+    "./breadcrumb": {
+      "types": "./dist/ds-breadcrumb/ds-breadcrumb.d.ts",
+      "development": "./dist/development/ds-breadcrumb/ds-breadcrumb.js",
+      "default": "./dist/ds-breadcrumb/ds-breadcrumb.js"
+    },
+    "./btn": {
+      "types": "./dist/ds-btn/ds-btn.d.ts",
+      "development": "./dist/development/ds-btn/ds-btn.js",
+      "default": "./dist/ds-btn/ds-btn.js"
+    },
+    "./card": {
+      "types": "./dist/ds-card/ds-card.d.ts",
+      "development": "./dist/development/ds-card/ds-card.js",
+      "default": "./dist/ds-card/ds-card.js"
+    },
+    "./checkbox": {
+      "types": "./dist/ds-checkbox/ds-checkbox.d.ts",
+      "development": "./dist/development/ds-checkbox/ds-checkbox.js",
+      "default": "./dist/ds-checkbox/ds-checkbox.js"
+    },
+    "./code": {
+      "types": "./dist/ds-code/ds-code.d.ts",
+      "development": "./dist/development/ds-code/ds-code.js",
+      "default": "./dist/ds-code/ds-code.js"
+    },
+    "./divider": {
+      "types": "./dist/ds-divider/ds-divider.d.ts",
+      "development": "./dist/development/ds-divider/ds-divider.js",
+      "default": "./dist/ds-divider/ds-divider.js"
+    },
+    "./error-message": {
+      "types": "./dist/ds-error-message/ds-error-message.d.ts",
+      "development": "./dist/development/ds-error-message/ds-error-message.js",
+      "default": "./dist/ds-error-message/ds-error-message.js"
+    },
+    "./helper-text": {
+      "types": "./dist/ds-helper-text/ds-helper-text.d.ts",
+      "development": "./dist/development/ds-helper-text/ds-helper-text.js",
+      "default": "./dist/ds-helper-text/ds-helper-text.js"
+    },
+    "./input": {
+      "types": "./dist/ds-input/ds-input.d.ts",
+      "development": "./dist/development/ds-input/ds-input.js",
+      "default": "./dist/ds-input/ds-input.js"
+    },
+    "./label": {
+      "types": "./dist/ds-label/ds-label.d.ts",
+      "development": "./dist/development/ds-label/ds-label.js",
+      "default": "./dist/ds-label/ds-label.js"
+    },
+    "./link": {
+      "types": "./dist/ds-link/ds-link.d.ts",
+      "development": "./dist/development/ds-link/ds-link.js",
+      "default": "./dist/ds-link/ds-link.js"
+    },
+    "./progress": {
+      "types": "./dist/ds-progress/ds-progress.d.ts",
+      "development": "./dist/development/ds-progress/ds-progress.js",
+      "default": "./dist/ds-progress/ds-progress.js"
+    },
+    "./radio": {
+      "types": "./dist/ds-radio/ds-radio.d.ts",
+      "development": "./dist/development/ds-radio/ds-radio.js",
+      "default": "./dist/ds-radio/ds-radio.js"
+    },
+    "./select": {
+      "types": "./dist/ds-select/ds-select.d.ts",
+      "development": "./dist/development/ds-select/ds-select.js",
+      "default": "./dist/ds-select/ds-select.js"
+    },
+    "./spinner": {
+      "types": "./dist/ds-spinner/ds-spinner.d.ts",
+      "development": "./dist/development/ds-spinner/ds-spinner.js",
+      "default": "./dist/ds-spinner/ds-spinner.js"
+    },
+    "./tag": {
+      "types": "./dist/ds-tag/ds-tag.d.ts",
+      "development": "./dist/development/ds-tag/ds-tag.js",
+      "default": "./dist/ds-tag/ds-tag.js"
+    },
+    "./toggle": {
+      "types": "./dist/ds-toggle/ds-toggle.d.ts",
+      "development": "./dist/development/ds-toggle/ds-toggle.js",
+      "default": "./dist/ds-toggle/ds-toggle.js"
+    },
+    "./tooltip": {
+      "types": "./dist/ds-tooltip/ds-tooltip.d.ts",
+      "development": "./dist/development/ds-tooltip/ds-tooltip.js",
+      "default": "./dist/ds-tooltip/ds-tooltip.js"
+    },
+    "./foundations/aria-association-controller": {
+      "types": "./dist/foundations/aria-association-controller.d.ts",
+      "development": "./dist/development/foundations/aria-association-controller.js",
+      "default": "./dist/foundations/aria-association-controller.js"
+    },
+    "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "publishConfig": {
     "access": "public"
   },
   "sideEffects": true,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node ../../scripts/build-components.mjs",
     "test": "web-test-runner",
     "test:screenshots": "playwright test",
     "test:watch": "web-test-runner --watch"

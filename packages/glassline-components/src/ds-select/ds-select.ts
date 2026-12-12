@@ -1,9 +1,10 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 
-@customElement('gl-select')
 export class DsSelect extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: flex;
       align-items: stretch;
@@ -55,14 +56,30 @@ export class DsSelect extends LitElement {
       cursor: pointer;
       appearance: auto;
     }
-  `;
+  `,
+  ];
 
-  @property({ type: String, reflect: true }) state: 'default' | 'error' | 'success' = 'default';
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    state: { type: String, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  declare state: 'default' | 'error' | 'success';
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.state = 'default';
+    this.disabled = false;
+  }
 
   render() {
     return html`<slot></slot>`;
   }
+}
+
+if (!customElements.get('gl-select')) {
+  customElements.define('gl-select', DsSelect);
 }
 
 declare global {

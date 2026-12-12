@@ -1,7 +1,5 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('il-code')
 export class DsCode extends LitElement {
   static styles = css`
     :host {
@@ -41,8 +39,18 @@ export class DsCode extends LitElement {
     }
   `;
 
-  @property({ type: Boolean, reflect: true }) inline = false;
-  @property({ type: String, reflect: true }) language?: string;
+  static properties: PropertyDeclarations = {
+    inline: { type: Boolean, reflect: true },
+    language: { type: String, reflect: true },
+  };
+
+  declare inline: boolean;
+  declare language?: string;
+
+  constructor() {
+    super();
+    this.inline = false;
+  }
 
   render() {
     return html`
@@ -50,6 +58,10 @@ export class DsCode extends LitElement {
       <slot></slot>
     `;
   }
+}
+
+if (!customElements.get('il-code')) {
+  customElements.define('il-code', DsCode);
 }
 
 declare global {

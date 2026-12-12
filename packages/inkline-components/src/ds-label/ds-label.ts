@@ -1,10 +1,11 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 import { AriaAssociationController } from '../foundations/aria-association-controller.js';
 
-@customElement('il-label')
 export class DsLabel extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: block;
       font-family: var(--il-label-font, var(--il-alias-font-text, 'Source Serif 4', Georgia, serif));
@@ -24,10 +25,21 @@ export class DsLabel extends LitElement {
     @media (prefers-reduced-motion: reduce) {
       :host { transition: none; }
     }
-  `;
+  `,
+  ];
 
-  @property({ type: String, reflect: true }) for?: string;
-  @property({ type: String, reflect: true }) tone: 'default' | 'muted' | 'accent' = 'default';
+  static properties: PropertyDeclarations = {
+    for: { type: String, reflect: true },
+    tone: { type: String, reflect: true },
+  };
+
+  declare for?: string;
+  declare tone: 'default' | 'muted' | 'accent';
+
+  constructor() {
+    super();
+    this.tone = 'default';
+  }
 
   #aria = new AriaAssociationController(this, {
     attribute: 'aria-labelledby',
@@ -37,6 +49,10 @@ export class DsLabel extends LitElement {
   render() {
     return html`<span part="root"><slot></slot></span>`;
   }
+}
+
+if (!customElements.get('il-label')) {
+  customElements.define('il-label', DsLabel);
 }
 
 declare global {

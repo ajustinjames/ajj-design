@@ -75,6 +75,11 @@ describe('changed-file detection', () => {
       'hardline',
     ]);
   });
+
+  it('treats shared build files as affecting every system', () => {
+    assert.deepEqual([...changedSystems(['scripts/build-components.mjs'], SYSTEMS)].sort(), [...SYSTEMS].sort());
+    assert.deepEqual([...changedSystems(['tsconfig.base.json'], SYSTEMS)].sort(), [...SYSTEMS].sort());
+  });
 });
 
 describe('parseReleaseLabels', () => {

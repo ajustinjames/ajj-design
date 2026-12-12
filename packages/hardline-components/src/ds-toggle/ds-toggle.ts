@@ -1,20 +1,13 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions, choiceControl } from '../foundations/shared-styles.js';
 
-@customElement('hl-toggle')
 export class DsToggle extends LitElement {
-  static styles = css`
-    :host {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      cursor: pointer;
-    }
+  static styles = [
+    reducedMotionTransitions,
+    choiceControl,
+    css`
     :host([disabled]) {
-      pointer-events: none;
       opacity: var(--hl-toggle-disabled-opacity, var(--hl-alias-action-disabled-opacity, 0.4));
-      cursor: not-allowed;
     }
     .track {
       width: 36px;
@@ -49,19 +42,27 @@ export class DsToggle extends LitElement {
       outline-offset: 2px;
     }
     ::slotted(input[type='checkbox']) {
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      margin: 0;
-      cursor: pointer;
       width: 36px;
       height: 20px;
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    checked: { type: Boolean, reflect: true },
+    disabled: { type: Boolean, reflect: true },
+  };
 
+  declare checked: boolean;
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.checked = false;
+    this.disabled = false;
+  }
+
+  #input: HTMLInputElement | null = null;
   #onChange = (e: Event) => {
     this.checked = (e.target as HTMLInputElement).checked;
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
@@ -69,19 +70,20 @@ export class DsToggle extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    const native = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    if (native) {
-      this.checked = native.checked;
-      native.addEventListener('change', this.#onChange);
-      if (!native.hasAttribute('role')) {
-        native.setAttribute('role', 'switch');
+    this.#input = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (this.#input) {
+      this.checked = this.#input.checked;
+      this.#input.addEventListener('change', this.#onChange);
+      if (!this.#input.hasAttribute('role')) {
+        this.#input.setAttribute('role', 'switch');
       }
     }
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.querySelector<HTMLInputElement>('input[type="checkbox"]')?.removeEventListener('change', this.#onChange);
+    this.#input?.removeEventListener('change', this.#onChange);
+    this.#input = null;
   }
 
   render() {
@@ -90,6 +92,10 @@ export class DsToggle extends LitElement {
       <slot></slot>
     `;
   }
+}
+
+if (!customElements.get('hl-toggle')) {
+  customElements.define('hl-toggle', DsToggle);
 }
 
 declare global {

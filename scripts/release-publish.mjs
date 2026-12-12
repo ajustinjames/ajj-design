@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  affectsSystem,
   compareSemver,
   discoverSystems,
   formatReleaseNotes,
@@ -14,7 +15,7 @@ import {
   manifestPath,
   packageNames,
   repoRoot,
-  shippedSystemOf,
+  SHARED_SHIPPED,
 } from './release-lib.mjs';
 
 /**
@@ -163,14 +164,14 @@ function releaseExists(tag) {
 function collectChanges(system, prevTag, repo) {
   const shas = capture('git', [
     'log', '--reverse', '--format=%H', `${prevTag}..HEAD`, '--',
-    `packages/${system}-tokens`, `packages/${system}-components`,
+    `packages/${system}-tokens`, `packages/${system}-components`, ...SHARED_SHIPPED,
   ]).split('\n').filter(Boolean);
 
   const changes = [];
   const seen = new Set();
   for (const sha of shas) {
     const files = capture('git', ['diff-tree', '--no-commit-id', '--name-only', '-r', sha]).split('\n');
-    if (!files.some((file) => shippedSystemOf(file) === system)) continue;
+    if (!files.some((file) => affectsSystem(file, system))) continue;
 
     let pr = null;
     try {

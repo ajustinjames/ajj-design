@@ -1,9 +1,10 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 
-@customElement('hl-card')
 export class DsCard extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: block;
       font-family: var(--hl-card-font, var(--hl-alias-font-ui, 'Inter', system-ui, sans-serif));
@@ -26,10 +27,22 @@ export class DsCard extends LitElement {
       transform: translate(-1px, -1px);
       --hl-card-shadow: var(--hl-alias-shadow-2, 4px 4px 0px #000000);
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Number, reflect: true }) elevation: 1 | 2 | 3 = 1;
-  @property({ type: Boolean, reflect: true }) interactive = false;
+  static properties: PropertyDeclarations = {
+    elevation: { type: Number, reflect: true },
+    interactive: { type: Boolean, reflect: true },
+  };
+
+  declare elevation: 1 | 2 | 3;
+  declare interactive: boolean;
+
+  constructor() {
+    super();
+    this.elevation = 1;
+    this.interactive = false;
+  }
 
   render() {
     return html`
@@ -39,6 +52,10 @@ export class DsCard extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('hl-card')) {
+  customElements.define('hl-card', DsCard);
 }
 
 declare global {

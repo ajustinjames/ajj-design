@@ -1,14 +1,16 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
+
 
 declare global {
   // eslint-disable-next-line no-var
   var __DEV__: boolean | undefined;
 }
 
-@customElement('hl-input')
 export class DsInput extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: flex;
       align-items: stretch;
@@ -90,13 +92,29 @@ export class DsInput extends LitElement {
       display: flex;
       align-items: center;
     }
-  `;
+  `,
+  ];
 
-  @property({ type: String, reflect: true }) state: 'default' | 'error' | 'success' = 'default';
-  @property({ type: String, reflect: true }) density: 'compact' | 'default' = 'default';
-  @property({ type: String, reflect: true, attribute: 'label-for' }) labelFor?: string;
-  @property({ type: String, reflect: true, attribute: 'data-type' }) dataType?: 'clinical';
-  @property({ type: Boolean, reflect: true }) disabled = false;
+  static properties: PropertyDeclarations = {
+    state: { type: String, reflect: true },
+    density: { type: String, reflect: true },
+    labelFor: { type: String, reflect: true, attribute: 'label-for' },
+    dataType: { type: String, reflect: true, attribute: 'data-type' },
+    disabled: { type: Boolean, reflect: true },
+  };
+
+  declare state: 'default' | 'error' | 'success';
+  declare density: 'compact' | 'default';
+  declare labelFor?: string;
+  declare dataType?: 'clinical';
+  declare disabled: boolean;
+
+  constructor() {
+    super();
+    this.state = 'default';
+    this.density = 'default';
+    this.disabled = false;
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -145,6 +163,10 @@ export class DsInput extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('hl-input')) {
+  customElements.define('hl-input', DsInput);
 }
 
 declare global {

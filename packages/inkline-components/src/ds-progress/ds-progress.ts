@@ -1,9 +1,10 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 
-@customElement('il-progress')
 export class DsProgress extends LitElement {
-  static styles = css`
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host {
       display: block;
     }
@@ -35,10 +36,22 @@ export class DsProgress extends LitElement {
       clip: rect(0 0 0 0);
       white-space: nowrap;
     }
-  `;
+  `,
+  ];
 
-  @property({ type: Number }) value = 0;
-  @property({ type: Number }) max = 100;
+  static properties: PropertyDeclarations = {
+    value: { type: Number },
+    max: { type: Number },
+  };
+
+  declare value: number;
+  declare max: number;
+
+  constructor() {
+    super();
+    this.value = 0;
+    this.max = 100;
+  }
 
   updated(): void {
     const native = this.querySelector<HTMLProgressElement>('progress');
@@ -58,6 +71,10 @@ export class DsProgress extends LitElement {
       <slot></slot>
     `;
   }
+}
+
+if (!customElements.get('il-progress')) {
+  customElements.define('il-progress', DsProgress);
 }
 
 declare global {

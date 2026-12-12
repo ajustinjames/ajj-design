@@ -1,7 +1,5 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('il-badge')
 export class DsBadge extends LitElement {
   static styles = css`
     :host {
@@ -36,11 +34,24 @@ export class DsBadge extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) tone: 'default' | 'accent' | 'success' | 'error' | 'warning' = 'default';
+  static properties: PropertyDeclarations = {
+    tone: { type: String, reflect: true },
+  };
+
+  declare tone: 'default' | 'accent' | 'success' | 'error' | 'warning';
+
+  constructor() {
+    super();
+    this.tone = 'default';
+  }
 
   render() {
     return html`<slot></slot>`;
   }
+}
+
+if (!customElements.get('il-badge')) {
+  customElements.define('il-badge', DsBadge);
 }
 
 declare global {

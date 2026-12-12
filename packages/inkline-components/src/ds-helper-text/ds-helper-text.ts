@@ -1,8 +1,6 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 import { AriaAssociationController } from '../foundations/aria-association-controller.js';
 
-@customElement('il-helper-text')
 export class DsHelperText extends LitElement {
   static styles = css`
     :host {
@@ -16,7 +14,11 @@ export class DsHelperText extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) for?: string;
+  static properties: PropertyDeclarations = {
+    for: { type: String, reflect: true },
+  };
+
+  declare for?: string;
 
   #aria = new AriaAssociationController(this, {
     attribute: 'aria-describedby',
@@ -26,6 +28,10 @@ export class DsHelperText extends LitElement {
   render() {
     return html`<slot></slot>`;
   }
+}
+
+if (!customElements.get('il-helper-text')) {
+  customElements.define('il-helper-text', DsHelperText);
 }
 
 declare global {

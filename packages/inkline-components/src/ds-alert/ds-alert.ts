@@ -1,7 +1,5 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { LitElement, html, css, type PropertyDeclarations } from 'lit';
 
-@customElement('il-alert')
 export class DsAlert extends LitElement {
   static styles = css`
     :host {
@@ -42,11 +40,17 @@ export class DsAlert extends LitElement {
     }
   `;
 
-  @property({ type: String, reflect: true }) tone: 'info' | 'success' | 'warning' | 'error' = 'info';
+  static properties: PropertyDeclarations = {
+    tone: { type: String, reflect: true },
+    _hasHeader: { state: true },
+    _hasActions: { state: true },
+  };
+
+  declare tone: 'info' | 'success' | 'warning' | 'error';
+  private declare _hasHeader: boolean;
+  private declare _hasActions: boolean;
 
   // Empty header/actions rows collapse so they add no stray spacing.
-  @state() private _hasHeader = false;
-  @state() private _hasActions = false;
 
   #onHeaderChange = (e: Event) => {
     this._hasHeader = (e.target as HTMLSlotElement).assignedNodes({ flatten: true }).length > 0;
@@ -58,7 +62,16 @@ export class DsAlert extends LitElement {
 
   constructor() {
     super();
-    this.setAttribute('role', 'alert');
+    this.tone = 'info';
+    this._hasHeader = false;
+    this._hasActions = false;
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'alert');
+    }
   }
 
   render() {
@@ -72,6 +85,10 @@ export class DsAlert extends LitElement {
       </div>
     `;
   }
+}
+
+if (!customElements.get('il-alert')) {
+  customElements.define('il-alert', DsAlert);
 }
 
 declare global {

@@ -1,11 +1,21 @@
-import { LitElement, html, css, nothing } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { LitElement, html, css, nothing, type PropertyDeclarations } from 'lit';
+import { reducedMotionTransitions } from '../foundations/shared-styles.js';
 
-@customElement('gl-breadcrumb')
 export class DsBreadcrumb extends LitElement {
-  @state() private _items: Element[] = [];
+  static properties: PropertyDeclarations = {
+    _items: { state: true },
+  };
 
-  static styles = css`
+  private declare _items: Element[];
+
+  constructor() {
+    super();
+    this._items = [];
+  }
+
+  static styles = [
+    reducedMotionTransitions,
+    css`
     :host { display: block; }
     nav ol {
       list-style: none;
@@ -40,7 +50,8 @@ export class DsBreadcrumb extends LitElement {
       color: var(--gl-alias-text-muted, rgba(60, 60, 67, 0.6));
       user-select: none;
     }
-  `;
+  `,
+  ];
 
   private _onSlotChange(e: Event) {
     this._items = (e.target as HTMLSlotElement).assignedElements({ flatten: true });
@@ -59,6 +70,10 @@ export class DsBreadcrumb extends LitElement {
       </nav>
     `;
   }
+}
+
+if (!customElements.get('gl-breadcrumb')) {
+  customElements.define('gl-breadcrumb', DsBreadcrumb);
 }
 
 declare global {

@@ -1,40 +1,23 @@
 import StyleDictionary from 'style-dictionary';
 
+const decls = (tokens, rename = (n) => n) =>
+  tokens.map(t => `${rename(`--${t.name}`)}:${t.$value};`).join('');
+
 StyleDictionary.registerFormat({
   name: 'css/tailwind-theme',
-  format: ({ dictionary }) => {
-    const lines = dictionary.allTokens.map(t => `  --${t.name}: ${t.$value};`);
-    return `@theme {\n${lines.join('\n')}\n}\n`;
-  },
+  format: ({ dictionary }) => `@theme{${decls(dictionary.allTokens)}}\n`,
 });
 
 StyleDictionary.registerFormat({
   name: 'css/root-variables',
-  format: ({ dictionary }) => {
-    const lines = dictionary.allTokens.map(t => `  --${t.name}: ${t.$value};`);
-    return `:root {\n${lines.join('\n')}\n}\n`;
-  },
+  format: ({ dictionary }) => `:root{${decls(dictionary.allTokens)}}\n`,
 });
 
 StyleDictionary.registerFormat({
   name: 'css/dark-theme',
   format: ({ dictionary }) => {
-    const lines = dictionary.allTokens.map(t => {
-      const name = `--${t.name}`.replace('--hl-alias-dark-', '--hl-alias-');
-      return `  ${name}: ${t.$value};`;
-    });
-    const body = lines.join('\n');
-    return [
-      `@media (prefers-color-scheme: dark) {`,
-      `  :root:not([data-theme="light"]) {`,
-      body.split('\n').map(l => '  ' + l).join('\n'),
-      `  }`,
-      `}`,
-      `[data-theme="dark"] {`,
-      body,
-      `}`,
-      '',
-    ].join('\n');
+    const body = decls(dictionary.allTokens, (name) => name.replace('--hl-alias-dark-', '--hl-alias-'));
+    return `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${body}}}[data-theme="dark"]{${body}}\n`;
   },
 });
 
