@@ -38,6 +38,26 @@ function packAndExtract(packageDir, extractTarget) {
   }
 }
 
+function verifyTokenReferences(system, tags) {
+  const prefix = tags[0].split('-')[0];
+  const tokensCss = readFileSync(path.join(repoRoot, 'packages', `${system}-tokens`, 'dist', 'web', 'tokens.css'), 'utf8');
+  const defined = new Set([...tokensCss.matchAll(/(--[a-z]+-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  const srcDir = path.join(repoRoot, 'packages', `${system}-components`, 'src');
+  const missing = [];
+  const tokenRe = new RegExp(`var\\((--${prefix}-(?:alias|global)-[a-z0-9-]+)`, 'g');
+  for (const entry of readdirSync(srcDir, { recursive: true })) {
+    const file = String(entry);
+    if (!file.endsWith('.ts')) continue;
+    const src = readFileSync(path.join(srcDir, file), 'utf8');
+    for (const m of src.matchAll(tokenRe)) {
+      if (!defined.has(m[1])) {
+        missing.push(`${file}: ${m[1]}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], `${system}: undefined alias/global tokens referenced in src: ${missing.join(', ')}`);
+}
+
 const systems = discoverSystems();
 const workRoot = mkdtempSync(path.join(os.tmpdir(), 'ajj-dist-test-'));
 const prodBundles = new Map();
@@ -45,6 +65,8 @@ const devBundles = new Map();
 
 try {
   for (const system of systems) {
+    const expectedTags = discoverExpectedTags(system);
+    verifyTokenReferences(system, expectedTags);
     const sysWork = path.join(workRoot, system);
     const extractDir = path.join(sysWork, 'node_modules', SCOPE, `${system}-components`);
     packAndExtract(path.join(repoRoot, 'packages', `${system}-components`), extractDir);
@@ -100,7 +122,8 @@ try {
       const dump = {};
       for (const tag of tagList) {
         const ctor = customElements.get(tag);
-        const styles = ctor?.elementStyles ?? [];
+        const styles = [...(ctor?.elementStyles ?? [])];
+        if (ctor?.lightStyles) styles.push(ctor.lightStyles);
         const rules = [];
         for (const s of styles) {
           const sheet = s.styleSheet;

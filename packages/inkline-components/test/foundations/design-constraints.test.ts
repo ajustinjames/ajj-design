@@ -38,6 +38,20 @@ describe('inkline design constraints', () => {
         <il-segment><input type="radio" name="dc-seg" id="dc-seg-a" checked /><label for="dc-seg-a">Day</label></il-segment>
         <il-segment><input type="radio" name="dc-seg" id="dc-seg-b" /><label for="dc-seg-b">Week</label></il-segment>
       </il-segmented-control>
+      <il-dialog label="Editorial notice"><span slot="header">Notice</span><p>Body</p></il-dialog>
+      <il-popover>Note</il-popover>
+      <il-table>
+        <table>
+          <thead><tr><th>Column</th><th>Count</th></tr></thead>
+          <tbody><tr><td>Alpha</td><td>120</td></tr></tbody>
+        </table>
+      </il-table>
+      <il-tabs label="Sections">
+        <button slot="tab" role="tab" aria-selected="true">One</button>
+        <button slot="tab" role="tab" aria-selected="false">Two</button>
+        <div role="tabpanel">Visible</div>
+        <div role="tabpanel" hidden>Hidden</div>
+      </il-tabs>
     </div>
   `;
 
@@ -104,6 +118,54 @@ describe('inkline design constraints', () => {
     const sliderValue = root.querySelector('il-slider output')!;
     expect(getComputedStyle(sliderValue).fontVariantNumeric).to.include('lining-nums');
     expect(getComputedStyle(sliderValue).fontVariantNumeric).to.include('tabular-nums');
+  });
+
+  it('Batch 2B components honor Inkline rules, small caps, tabular figures, and zero shadows/blur', async () => {
+    const root = await fixture(samples());
+
+    // il-table: horizontal rules only, small caps th, tabular lining td, zero shadows
+    const th = root.querySelector('il-table th')!;
+    const td = root.querySelector('il-table td')!;
+    const table = root.querySelector('il-table table')!;
+    expect(getComputedStyle(th).fontVariantCaps).to.equal('all-small-caps');
+    expect(getComputedStyle(th).textTransform).to.equal('none');
+    expect(getComputedStyle(th).borderLeftStyle).to.equal('none');
+    expect(getComputedStyle(th).borderRightStyle).to.equal('none');
+    expect(getComputedStyle(td).fontVariantNumeric).to.include('lining-nums');
+    expect(getComputedStyle(td).fontVariantNumeric).to.include('tabular-nums');
+    expect(getComputedStyle(td).borderLeftStyle).to.equal('none');
+    expect(getComputedStyle(td).borderRightStyle).to.equal('none');
+    expect(getComputedStyle(table).boxShadow).to.equal('none');
+    expect(getComputedStyle(td).boxShadow).to.equal('none');
+
+    // il-dialog: double rule frame, zero shadow, backdrop free of blur & gradient
+    const dialogHost = root.querySelector('il-dialog') as HTMLElement & { showModal: () => void; close: () => void };
+    dialogHost.showModal();
+    const innerDialog = dialogHost.shadowRoot!.querySelector('dialog')!;
+    expect(getComputedStyle(innerDialog).borderTopStyle).to.equal('double');
+    expect(getComputedStyle(innerDialog).boxShadow).to.equal('none');
+    const backdrop = getComputedStyle(innerDialog, '::backdrop');
+    expect(backdrop.backdropFilter).to.equal('none');
+    expect(backdrop.backgroundImage).to.equal('none');
+    dialogHost.close();
+
+    // il-popover: hairline frame, square corners, zero shadow
+    const popoverHost = root.querySelector('il-popover') as HTMLElement & { showPopover: () => void; hidePopover: () => void };
+    popoverHost.showPopover();
+    expect(getComputedStyle(popoverHost).boxShadow).to.equal('none');
+    expect(getComputedStyle(popoverHost).borderTopLeftRadius).to.equal('0px');
+    expect(getComputedStyle(popoverHost).borderTopWidth).to.equal('1px');
+    popoverHost.hidePopover();
+
+    // il-tabs: small-caps tab, active bottom rule, zero shadow, [hidden] panel computes display: none
+    const tab = root.querySelector('il-tabs [role="tab"]')!;
+    expect(getComputedStyle(tab).fontVariantCaps).to.equal('all-small-caps');
+    expect(getComputedStyle(tab).textTransform).to.equal('none');
+    expect(getComputedStyle(tab).boxShadow).to.equal('none');
+    expect(getComputedStyle(tab).borderBottomWidth).to.equal('2px');
+    expect(getComputedStyle(tab).borderBottomColor).to.not.equal('rgba(0, 0, 0, 0)');
+    const hiddenPanel = root.querySelector('il-tabs [role="tabpanel"][hidden]')!;
+    expect(getComputedStyle(hiddenPanel).display).to.equal('none');
   });
 
   it('every component with a transition disables it under prefers-reduced-motion', () => {
