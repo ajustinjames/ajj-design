@@ -31,6 +31,13 @@ describe('inkline design constraints', () => {
       <il-avatar initials="AJ"></il-avatar>
       <il-progress value="40"></il-progress>
       <il-label>Label</il-label>
+      <il-textarea label-for="dc-ta"><label slot="label">Notes</label><textarea id="dc-ta"></textarea></il-textarea>
+      <il-slider show-ticks><label slot="label" for="dc-sl">Level</label><input id="dc-sl" type="range" min="0" max="10" step="2" value="4" /><output slot="value">4</output></il-slider>
+      <il-disclosure variant="bordered" open><span slot="summary">Details</span><p>Body copy</p></il-disclosure>
+      <il-segmented-control aria-label="View">
+        <il-segment><input type="radio" name="dc-seg" id="dc-seg-a" checked /><label for="dc-seg-a">Day</label></il-segment>
+        <il-segment><input type="radio" name="dc-seg" id="dc-seg-b" /><label for="dc-seg-b">Week</label></il-segment>
+      </il-segmented-control>
     </div>
   `;
 
@@ -72,6 +79,31 @@ describe('inkline design constraints', () => {
     const el = await fixture(html`<il-radio><input type="radio" aria-label="r" /></il-radio>`);
     const indicator = el.shadowRoot!.querySelector('.indicator')!;
     expect(getComputedStyle(indicator).borderTopLeftRadius).to.equal('50%');
+  });
+
+  it('slotted Batch 2A controls keep zero shadows, zero gradients, square corners, and small-caps labels', async () => {
+    const root = await fixture(samples());
+    for (const el of Array.from(root.querySelectorAll('textarea, input[type="range"], input[type="radio"], il-segment'))) {
+      const style = getComputedStyle(el);
+      expect(style.boxShadow, el.tagName).to.equal('none');
+      expect(style.backgroundImage, el.tagName).to.equal('none');
+      expect(style.borderTopLeftRadius, el.tagName).to.equal('0px');
+    }
+    const taLabel = root.querySelector('il-textarea label')!;
+    expect(getComputedStyle(taLabel).fontVariantCaps).to.equal('all-small-caps');
+    expect(getComputedStyle(taLabel).textTransform).to.equal('none');
+
+    const discSummary = root.querySelector('il-disclosure')!.shadowRoot!.querySelector('summary')!;
+    expect(getComputedStyle(discSummary).fontVariantCaps).to.equal('all-small-caps');
+    expect(getComputedStyle(discSummary).textTransform).to.equal('none');
+
+    const segLabel = root.querySelector('il-segment label')!;
+    expect(getComputedStyle(segLabel).fontVariantCaps).to.equal('all-small-caps');
+    expect(getComputedStyle(segLabel).textTransform).to.equal('none');
+
+    const sliderValue = root.querySelector('il-slider output')!;
+    expect(getComputedStyle(sliderValue).fontVariantNumeric).to.include('lining-nums');
+    expect(getComputedStyle(sliderValue).fontVariantNumeric).to.include('tabular-nums');
   });
 
   it('every component with a transition disables it under prefers-reduced-motion', () => {

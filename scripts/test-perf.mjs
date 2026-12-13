@@ -263,7 +263,11 @@ try {
         const togInp = i === 99 ? window.__leakCheckToggle : Object.assign(document.createElement('input'), { type: 'checkbox' });
         tog.appendChild(togInp);
 
-        stage.append(tip, cb, rad, tog);
+        const sl = document.createElement(`${p}-slider`);
+        const slInp = Object.assign(document.createElement('input'), { type: 'range', min: '0', max: '100', value: '50' });
+        sl.appendChild(slInp);
+
+        stage.append(tip, cb, rad, tog, sl);
         if (i === 99) {
           // Detach native inputs before hosts disconnect to verify stored #input cleanup.
           cbInp.remove();
@@ -274,6 +278,7 @@ try {
         cb.remove();
         rad.remove();
         tog.remove();
+        sl.remove();
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }, pfx);
@@ -299,7 +304,7 @@ try {
     });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-    for (const suffix of ['tooltip', 'checkbox', 'radio', 'toggle']) {
+    for (const suffix of ['tooltip', 'checkbox', 'radio', 'toggle', 'slider']) {
       const live = await countLiveInstances(cdp, `${pfx}-${suffix}`);
       assert.equal(live, 0, `${system}: ${live} leaked ${pfx}-${suffix} instances remained after GC`);
     }
