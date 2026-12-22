@@ -18,6 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # GitHub doesn't fail a PR for an invalid workflow file, and release.yml
+      # only runs after a merge, so check every workflow here.
+      - name: Check workflow files
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
       - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v7
