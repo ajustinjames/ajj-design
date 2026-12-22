@@ -78,7 +78,8 @@ jobs:
 
       - name: Skip (skip-release label)
         if: github.event_name == 'push' && contains(steps.labels.outputs.labels, '"skip-release"')
-        run: echo "### Release: skipped (\`skip-release\` label on the merged PR)." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "### Release: skipped (\`skip-release\` label on the merged PR)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Compute release plan
         id: plan
