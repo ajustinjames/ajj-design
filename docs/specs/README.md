@@ -47,6 +47,9 @@ spec is considered implemented.
 - [2026-12-12-phase-2-shared-core-components.md](./2026-12-12-phase-2-shared-core-components.md) (`#65`) — Phase 2: Shared core component expansion across Hardline, Glassline, and Inkline (Batches 2A–2C)
 - [2026-12-12-phase-3-system-signature-components.md](./2026-12-12-phase-3-system-signature-components.md) (`#66`) — Phase 3: System-signature components for Hardline, Glassline, and Inkline + `create-system.sh` scaffold separation
 
+### Implemented
+- [2026-12-21-first-paint-stylesheet.md](./2026-12-21-first-paint-stylesheet.md) (`#70`) — Generated `first-paint.css` that stops layout shift before Hardline components are defined
+
 ### Historical Specs (Implemented)
 - [2026-04-21-atom-contracts.md](./2026-04-21-atom-contracts.md) — Initial atom shell contracts and ARIA association design
 - [2026-05-08-design-system-completion.md](./2026-05-08-design-system-completion.md) — Web-only focus, dark mode token tier, and the 17-atom expansion

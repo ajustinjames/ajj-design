@@ -63,6 +63,7 @@ rm -rf "${TOKENS_DEST}/node_modules" "${COMPONENTS_DEST}/node_modules"
 find "$TOKENS_DEST" "$COMPONENTS_DEST" -type f \( \
   -name '*.ts' -o \
   -name '*.js' -o \
+  -name '*.mjs' -o \
   -name '*.json' -o \
   -name '*.css' -o \
   -name '*.html' -o \
