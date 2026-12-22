@@ -185,7 +185,7 @@ try {
 
     // Check exports map consistency against src/ds-*/
     const componentExportKeys = Object.keys(manifest.exports ?? {})
-      .filter((k) => k !== '.' && k !== './package.json' && !k.startsWith('./foundations/'))
+      .filter((k) => k !== '.' && k !== './package.json' && !k.endsWith('.css') && !k.startsWith('./foundations/'))
       .sort();
     assert.deepEqual(
       componentExportKeys,

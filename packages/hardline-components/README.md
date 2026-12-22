@@ -37,6 +37,19 @@ Use the registered custom elements in HTML:
 </hl-alert>
 ```
 
+## Preventing layout shift
+
+Until the JavaScript that defines them runs, custom elements render as unstyled inline elements, and the page shifts when they upgrade. If you render `hl-*` elements in your HTML, import the optional first-paint stylesheet with your page CSS so they take up the right space from first paint:
+
+```css
+@import '@ajustinjames/hardline-tokens/css';
+@import '@ajustinjames/hardline-components/first-paint.css';
+```
+
+It covers `hl-alert`, `hl-btn`, `hl-card`, `hl-error-message`, `hl-helper-text`, `hl-input`, `hl-select` and `hl-tag`, and stops applying to each element once it is defined. The rules are generated from the components' own styles.
+
+The rules sit in the `hl-first-paint` cascade layer, so your page's CSS beats them just as it beats the components' styles after upgrade. If your page uses cascade layers of its own, import this stylesheet before them. An `hl-alert` with a slotted header or actions is a close match rather than an exact one, because it draws those in its own markup.
+
 ## Styling
 
 Components consume Hardline CSS custom properties with `--hl-*` names. Component-specific variables fall back to alias tokens, then hard-coded defaults.

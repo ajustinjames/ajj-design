@@ -50,8 +50,17 @@ function buildExportsMap(pkgDir) {
     };
   }
 
+  if (hasFirstPaintCss(pkgDir)) {
+    exportsMap['./first-paint.css'] = './dist/first-paint.css';
+  }
+
   exportsMap['./package.json'] = './package.json';
   return exportsMap;
+}
+
+/** Systems with a first-paint stylesheet generate it as a second build step. */
+function hasFirstPaintCss(pkgDir) {
+  return existsSync(path.join(pkgDir, 'scripts', 'build-first-paint.mjs'));
 }
 
 let drifted = false;
@@ -67,7 +76,7 @@ for (const pkgDir of discoverComponentPackages()) {
     sideEffects: true,
     scripts: {
       ...manifest.scripts,
-      build: 'node ../../scripts/build-components.mjs',
+      build: `node ../../scripts/build-components.mjs${hasFirstPaintCss(pkgDir) ? ' && node scripts/build-first-paint.mjs' : ''}`,
     },
   };
 
