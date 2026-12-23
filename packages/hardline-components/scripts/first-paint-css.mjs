@@ -66,12 +66,35 @@ function reflectedDefaults(component) {
 }
 
 /**
- * @param {{ tag: string, component: any, wrappers?: Record<string, Record<string, string>> }[]} entries
- * @returns {string} CSS in one cascade layer. A shadow root's styles lose to any
- *   page rule, and so must these, including rules as weak as `* { padding: 0 }`.
+ * A component's `lightStyles`, limited to its undefined element. On upgrade these
+ * come from an adopted sheet, which beats `* { padding: 0 }` but loses to
+ * `td { padding: 0 }`. `:not(x)` always matches and adds one type selector of
+ * specificity, which gives the same result when this file loads before the page's CSS.
+ */
+function lightRules({ tag, component }) {
+  const name = new RegExp(String.raw`(?<![\w-])[a-z]+${tag.slice(tag.indexOf('-'))}(?![\w-])`, 'g');
+  return component.lightStyles.cssText
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/([^{}]+)\{/g, (_, prelude) => {
+      const selector = prelude.trim();
+      if (!/^:where\([\s\S]*\)$/.test(selector) || selector.search(name) < 0) {
+        throw new Error(`Expected "${selector}" in lightStyles to be a :where() rule for ${tag}`);
+      }
+      return `${selector.replace(name, `${tag}:not(:defined)`)}:not(x) {`;
+    });
+}
+
+/**
+ * @param {{ tag: string, component?: any, wrappers?: Record<string, Record<string, string>>, hidden?: string }[]} entries
+ *   `hidden` is for elements that render nothing until opened: it is the selector,
+ *   after the tag, for which the undefined element must not render either.
+ * @returns {string} Host and slotted rules in one cascade layer, then any light-DOM
+ *   rules. A shadow root's styles lose to any page rule, and so must the first group,
+ *   including to rules as weak as `* { padding: 0 }`.
  */
 export function firstPaintCss(entries) {
-  const css = entries.flatMap(({ tag, component, wrappers = {} }) => {
+  const css = entries.flatMap(({ tag, component, wrappers = {}, hidden }) => {
+    if (hidden !== undefined) return `:where(${tag}:not(:defined)${hidden}) { display: none }`;
     const defaults = reflectedDefaults(component);
     const source = component.elementStyles.map((style) => style.cssText).join('\n');
     return parseRules(source.replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -93,7 +116,8 @@ export function firstPaintCss(entries) {
         return media ? `${media} { ${rule} }` : rule;
       });
   });
-  return `@layer ${entries[0].tag.split('-')[0]}-first-paint {\n${css.join('\n')}\n}\n`;
+  const light = entries.filter(({ component }) => component?.lightStyles).map(lightRules);
+  return `@layer ${entries[0].tag.split('-')[0]}-first-paint {\n${css.join('\n')}\n}\n${light.join('\n')}\n`;
 }
 
 /**
@@ -119,9 +143,13 @@ export const firstPaintEntries = (components) => [
   { tag: 'hl-alert', component: components.DsAlert, wrappers: ALERT_WRAPPERS },
   { tag: 'hl-btn', component: components.DsBtn },
   { tag: 'hl-card', component: components.DsCard },
+  { tag: 'hl-dialog', hidden: '' },
   { tag: 'hl-error-message', component: components.DsErrorMessage },
   { tag: 'hl-helper-text', component: components.DsHelperText },
   { tag: 'hl-input', component: components.DsInput },
+  // With a popover attribute in the markup, the browser already hides it.
+  { tag: 'hl-popover', hidden: ':not([popover])' },
   { tag: 'hl-select', component: components.DsSelect },
+  { tag: 'hl-table', component: components.DsTable },
   { tag: 'hl-tag', component: components.DsTag },
 ];

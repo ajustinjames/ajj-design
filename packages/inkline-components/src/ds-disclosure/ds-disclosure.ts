@@ -62,7 +62,7 @@ export class DsDisclosure extends LitElement {
       }
 
       summary:hover {
-        color: var(--il-alias-accent, #8C1C2B);
+        color: var(--il-alias-text-accent, #8C1C2B);
       }
 
       summary:focus-visible {
@@ -75,7 +75,7 @@ export class DsDisclosure extends LitElement {
         font-size: 1.125rem;
         line-height: 1;
         flex-shrink: 0;
-        color: var(--il-alias-accent, #8C1C2B);
+        color: var(--il-alias-text-accent, #8C1C2B);
       }
 
       .indicator::before {

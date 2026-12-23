@@ -110,7 +110,7 @@ export class DsSlider extends LitElement {
         inset-inline-start: calc(8px + (100% - 16px) * var(--_r, 0) - var(--_il-slider-thumb-w) / 2);
         inline-size: var(--_il-slider-thumb-w);
         block-size: var(--_il-slider-thumb-h);
-        background: var(--il-slider-thumb-bg, var(--il-alias-accent, #8C1C2B));
+        background: var(--il-slider-thumb-bg, var(--il-alias-text-accent, #8C1C2B));
         border: var(--il-alias-border-hairline, 1px) solid var(--il-slider-thumb-border, var(--il-alias-rule-color-ink, #1C1A17));
         border-radius: 0;
         box-shadow: none;
