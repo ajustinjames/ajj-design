@@ -168,6 +168,7 @@
       "development": "./dist/development/foundations/aria-association-controller.js",
       "default": "./dist/foundations/aria-association-controller.js"
     },
+    "./first-paint.css": "./dist/first-paint.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -178,7 +179,7 @@
   },
   "sideEffects": true,
   "scripts": {
-    "build": "node ../../scripts/build-components.mjs",
+    "build": "node ../../scripts/build-components.mjs && node scripts/build-first-paint.mjs",
     "test": "web-test-runner",
     "test:screenshots": "playwright test",
     "test:watch": "web-test-runner --watch"
