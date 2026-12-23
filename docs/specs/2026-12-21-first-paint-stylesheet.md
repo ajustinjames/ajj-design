@@ -10,15 +10,16 @@ Sites that define the components in the browser, without Lit SSR, paint `hl-*` e
 
 ## Decisions & Rationale
 
-- **Generated, not written.** `scripts/build-first-paint.mjs` reads each built component's `elementStyles` and rewrites `:host` and `::slotted()` as light-DOM selectors. A second hand-kept copy inside this repo would drift just the same.
-- **One cascade layer, zero specificity.** Any page rule beats a shadow root's styles, even `* { padding: 0 }`. `:where()` alone doesn't reproduce that, because a zero-specificity page rule placed earlier would lose. The `hl-first-paint` layer does.
+- **Generated, not written.** `scripts/build-first-paint.mjs` reads each built component's `elementStyles` (and `lightStyles` where present) and rewrites `:host` and `::slotted()` as light-DOM selectors. A second hand-kept copy inside this repo would drift just the same.
+- **One cascade layer for shadow rules, unlayered `(0,0,1)` for `lightStyles`.** Any page rule beats a shadow root's styles, even `* { padding: 0 }`; the `hl-first-paint` layer reproduces that. By contrast, `hl-table`'s adopted `lightStyles` sit outside layers after upgrade (beating `*` resets while losing to `td { … }`), so their first-paint rules sit outside the layer with `:not(x)` appended (`(0,0,1)` specificity) and expect `first-paint.css` to be imported before page CSS.
 - **Rules are ordered by their original specificity**, since `:where()` flattens it. `hl-btn` relies on this for its disabled state.
 - **Reflected defaults match when omitted.** `<hl-btn>` only gains `variant="default"` on upgrade, so that rule also matches `:not([variant])`.
-- **Eight components**, the ones whose box comes from `:host` and `::slotted()`, plus `hl-alert`. Components drawn mostly inside their shadow root (such as `hl-toggle` or `hl-progress`) aren't covered.
+- **Hidden-until-opened entries (`hl-dialog`, `hl-popover`).** Elements that render nothing in page flow until opened emit a single `display: none` rule before upgrade rather than mapping shadow internals (`hl-dialog` unconditionally, including `<hl-dialog open>` which upgrades into the top layer; `hl-popover` only for `:not([popover])` so elements with a native `popover` attribute remain browser-managed before JS loads).
+- **Eleven components:** `hl-alert`, `hl-btn`, `hl-card`, `hl-dialog`, `hl-error-message`, `hl-helper-text`, `hl-input`, `hl-popover`, `hl-select`, `hl-table`, and `hl-tag`. Components whose visible layout lives inside their shadow root (such as `hl-toggle`, `hl-progress`, or `hl-tabs`, where a light-DOM flex-wrap approximation shifts overflowing tablists worse than no coverage) aren't covered.
 
 ## Learnings & Constraints
 
-- Internal shadow elements have no light-DOM equivalent. An unmapped selector fails the build, so new internal markup can't be missed silently.
+- Internal shadow elements have no light-DOM equivalent. An unmapped shadow selector or a non-`:where()` `lightStyles` rule fails the build, so new internal markup can't be missed silently.
 - `hl-alert` with a slotted header or actions is a close match, not an exact one.
 - The generator is a hardline build step rather than part of `scripts/build-components.mjs`, which counts as a change to every system at release time.
 
