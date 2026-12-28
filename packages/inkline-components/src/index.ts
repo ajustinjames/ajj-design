@@ -26,6 +26,10 @@ import './ds-slider/ds-slider.js';
 import './ds-disclosure/ds-disclosure.js';
 import './ds-segmented-control/ds-segmented-control.js';
 import './ds-segment/ds-segment.js';
+import './ds-dialog/ds-dialog.js';
+import './ds-popover/ds-popover.js';
+import './ds-table/ds-table.js';
+import './ds-tabs/ds-tabs.js';
 
 export * from './ds-card/ds-card.js';
 export * from './ds-label/ds-label.js';
@@ -53,3 +57,7 @@ export * from './ds-slider/ds-slider.js';
 export * from './ds-disclosure/ds-disclosure.js';
 export * from './ds-segmented-control/ds-segmented-control.js';
 export * from './ds-segment/ds-segment.js';
+export * from './ds-dialog/ds-dialog.js';
+export * from './ds-popover/ds-popover.js';
+export * from './ds-table/ds-table.js';
+export * from './ds-tabs/ds-tabs.js';

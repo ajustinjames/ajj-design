@@ -40,7 +40,7 @@ export class DsSegment extends LitElement {
 
       ::slotted(input[type='radio']:checked) {
         background: var(--il-segment-active-bg, var(--il-alias-surface-bg-alt, #EFE8DA));
-        border-bottom-color: var(--il-segment-active-indicator, var(--il-alias-accent, #8C1C2B));
+        border-bottom-color: var(--il-segment-active-indicator, var(--il-alias-text-accent, #8C1C2B));
       }
 
       ::slotted(input[type='radio']:focus-visible) {
@@ -51,7 +51,7 @@ export class DsSegment extends LitElement {
       ::slotted(input[type='radio']:disabled) {
         z-index: 2;
         cursor: not-allowed;
-        background: color-mix(in srgb, var(--il-alias-paper, #F7F3EA) 60%, transparent);
+        background: color-mix(in srgb, var(--il-alias-surface-page, #F7F3EA) 60%, transparent);
       }
 
       ::slotted(label) {

@@ -36,10 +36,10 @@ Adding these 12 components to the **Shared Core** closes those gaps while keepin
 
 | Component | Native Element / Pattern | Key Attributes & Slots |
 |---|---|---|
-| **`*-dialog`** | Wraps native `<dialog>` | `size` (`sm` \| `md` \| `lg`); styles the dialog box, `::backdrop`, and `header` / default / `footer` slots. Consumer controls `.showModal()` / `.close()`. |
-| **`*-popover`** | Wraps native Popover API (`popover="auto"` / `"manual"`) | `placement` (`bottom-start` \| `bottom-end` \| `top-start` \| `top-end`), `variant` (`panel` \| `menu`); uses CSS Anchor Positioning where supported with lightweight lazy fallback (listeners attached only while open). |
-| **`*-table`** | Wraps native `<table>` | `density` (`compact` \| `default`), `striped` (boolean), `sticky-header` (boolean); responsive horizontal scroll wrapper with accessible caption styling. |
-| **`*-tabs`** | Slotted `role="tablist"` / `role="tab"` / `role="tabpanel"` shell | `variant` (`line` \| `enclosed`), `size` (`sm` \| `md`); styles active/inactive tabs via `[aria-selected="true"]` so consumers (or a lightweight headless primitive) keep full control of active tab state. |
+| **`*-dialog`** | Shadow `<dialog>` (re-dispatches `close` & cancelable `cancel`, intercepts slotted `<form method="dialog">`, closes on disconnect) | `open` (boolean), `size` (`sm` \| `md` \| `lg`), `closedby` (`any` \| `closerequest` \| `none`), `label`; methods `show()`, `showModal()`, `close(rv?)`, `requestClose(rv?)`, `returnValue`; slots: `header`, default, `footer`. |
+| **`*-popover`** | Host is the native `[popover]` element (`popover="auto"` default in `connectedCallback`, CSS Anchor Positioning + lazy `AbortController`/`rAF` fallback) | `placement` (`bottom-start` \| `bottom-end` \| `top-start` \| `top-end`), `variant` (`panel` \| `menu`), `for` (fallback anchor); native `showPopover()`/`hidePopover()`/`togglePopover()` & `beforetoggle`/`toggle`; menu keyboard roving focus. |
+| **`*-table`** | Host scroll container + idempotent adopted light-DOM `CSSStyleSheet` (`static lightStyles`, type-only child combinators, zero global CSS import needed) | `density` (`compact` \| `default`), `striped` (boolean), `sticky-header` (boolean); wraps native `<table>`. |
+| **`*-tabs`** | Shadow `role="tablist"` (`<slot name="tab">`) + default panel slot; RTL-aware ArrowLeft/ArrowRight/Home/End roving focus, consumer owns selection & `[hidden]` | `variant` (`line` \| `enclosed`), `size` (`sm` \| `md`), `label` (tablist `aria-label`); slots: `tab`, default. |
 
 ### Batch 2C — Utility & Feedback Atoms
 

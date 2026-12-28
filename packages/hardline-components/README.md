@@ -46,9 +46,9 @@ Until the JavaScript that defines them runs, custom elements render as unstyled 
 @import '@ajustinjames/hardline-components/first-paint.css';
 ```
 
-It covers `hl-alert`, `hl-btn`, `hl-card`, `hl-error-message`, `hl-helper-text`, `hl-input`, `hl-select` and `hl-tag`, and stops applying to each element once it is defined. The rules are generated from the components' own styles.
+It covers `hl-alert`, `hl-btn`, `hl-card`, `hl-dialog`, `hl-error-message`, `hl-helper-text`, `hl-input`, `hl-popover`, `hl-select`, `hl-table` and `hl-tag`, and stops applying to each element once it is defined. `hl-tabs` isn't covered because its tablist and panel wrappers live inside its shadow root. The rules are generated from the components' own styles.
 
-The rules sit in the `hl-first-paint` cascade layer, so your page's CSS beats them just as it beats the components' styles after upgrade. If your page uses cascade layers of its own, import this stylesheet before them. An `hl-alert` with a slotted header or actions is a close match rather than an exact one, because it draws those in its own markup.
+Import this stylesheet before all other page CSS (and before any cascade layers of your own). Host and slotted rules sit in the `hl-first-paint` cascade layer so your page's CSS beats them just as it beats shadow styles after upgrade; `hl-table` cell rules sit outside the layer at `(0,0,1)` specificity so they beat `*` resets and still lose to `td { … }` overrides, matching the adopted stylesheet after upgrade. An `hl-alert` with a slotted header or actions is a close match rather than an exact one, because it draws those in its own markup. Note that `<hl-dialog>` elements, and `<hl-popover>` elements without a `popover` attribute, stay hidden if JavaScript never loads.
 
 ## Styling
 

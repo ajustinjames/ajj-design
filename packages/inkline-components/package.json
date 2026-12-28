@@ -54,6 +54,11 @@
       "development": "./dist/development/ds-code/ds-code.js",
       "default": "./dist/ds-code/ds-code.js"
     },
+    "./dialog": {
+      "types": "./dist/ds-dialog/ds-dialog.d.ts",
+      "development": "./dist/development/ds-dialog/ds-dialog.js",
+      "default": "./dist/ds-dialog/ds-dialog.js"
+    },
     "./disclosure": {
       "types": "./dist/ds-disclosure/ds-disclosure.d.ts",
       "development": "./dist/development/ds-disclosure/ds-disclosure.js",
@@ -89,6 +94,11 @@
       "development": "./dist/development/ds-link/ds-link.js",
       "default": "./dist/ds-link/ds-link.js"
     },
+    "./popover": {
+      "types": "./dist/ds-popover/ds-popover.d.ts",
+      "development": "./dist/development/ds-popover/ds-popover.js",
+      "default": "./dist/ds-popover/ds-popover.js"
+    },
     "./progress": {
       "types": "./dist/ds-progress/ds-progress.d.ts",
       "development": "./dist/development/ds-progress/ds-progress.js",
@@ -123,6 +133,16 @@
       "types": "./dist/ds-spinner/ds-spinner.d.ts",
       "development": "./dist/development/ds-spinner/ds-spinner.js",
       "default": "./dist/ds-spinner/ds-spinner.js"
+    },
+    "./table": {
+      "types": "./dist/ds-table/ds-table.d.ts",
+      "development": "./dist/development/ds-table/ds-table.js",
+      "default": "./dist/ds-table/ds-table.js"
+    },
+    "./tabs": {
+      "types": "./dist/ds-tabs/ds-tabs.d.ts",
+      "development": "./dist/development/ds-tabs/ds-tabs.js",
+      "default": "./dist/ds-tabs/ds-tabs.js"
     },
     "./tag": {
       "types": "./dist/ds-tag/ds-tag.d.ts",

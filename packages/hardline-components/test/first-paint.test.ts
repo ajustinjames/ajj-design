@@ -10,6 +10,11 @@ const undefinedEntries = firstPaintEntries(components).map((entry) => ({
   tag: entry.tag.replace('hl-', 'pre-'),
 }));
 
+const table =
+  '<table><caption>Caption</caption><thead><tr><th>Name</th><th>Value</th></tr></thead>' +
+  '<tbody><tr><th>One</th><td>1</td></tr><tr><td>Two</td><td>2</td></tr></tbody>' +
+  '<tfoot><tr><td>Total</td><td>3</td></tr></tfoot></table>';
+
 const cases = [
   '<hl-btn><button>Default</button></hl-btn>',
   '<hl-btn variant="default" size="md"><button>Default</button></hl-btn>',
@@ -29,13 +34,18 @@ const cases = [
   '<hl-helper-text>Hint</hl-helper-text>',
   '<hl-error-message>Wrong</hl-error-message>',
   '<hl-alert>Body only</hl-alert>',
+  '<hl-dialog><h2 slot="header">Title</h2><p>Body</p></hl-dialog>',
+  '<hl-popover>Body</hl-popover>',
+  '<hl-popover popover="manual">Body</hl-popover>',
+  `<hl-table>${table}</hl-table>`,
+  `<hl-table density="compact" striped sticky-header>${table}</hl-table>`,
 ];
 
 // Page CSS beats a component's shadow styles however weak its selector is.
 const pages = {
   'on a bare page': '',
   'under a page reset': '* { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid }',
-  'when the page styles the controls': 'button, input, select { font: inherit } hl-card { padding: 4px }',
+  'when the page styles the controls': 'button, input, select { font: inherit } hl-card { padding: 4px } td { padding: 3px }',
 };
 
 function boxes(root: Element) {
@@ -60,8 +70,12 @@ function styles(root: Element) {
 }
 
 // hl-alert's text styles sit on wrappers in its shadow root, so before upgrade
-// the host carries them instead. Only its boxes can match.
-const snapshot = (el: Element) => ({ boxes: boxes(el), styles: /-alert$/i.test(el.tagName) ? [] : styles(el) });
+// the host carries them instead. Only its boxes can match. The same goes for a
+// closed dialog or popover, which has no boxes at all.
+const snapshot = (el: Element) => ({
+  boxes: boxes(el),
+  styles: /-alert$/i.test(el.tagName) || !el.checkVisibility() ? [] : styles(el),
+});
 
 describe('first-paint.css', () => {
   let sheet: HTMLStyleElement;
@@ -78,7 +92,7 @@ describe('first-paint.css', () => {
   });
 
   async function render(markup: string, pageCss = '') {
-    sheet.textContent = pageCss + pageCss.replaceAll('hl-', 'pre-') + firstPaintCss(undefinedEntries);
+    sheet.textContent = firstPaintCss(undefinedEntries) + pageCss + pageCss.replaceAll('hl-', 'pre-');
     host.innerHTML = markup + markup.replaceAll('hl-', 'pre-');
     const [upgraded, before] = host.children;
     await (upgraded as components.DsBtn).updateComplete;
@@ -105,6 +119,12 @@ describe('first-paint.css', () => {
       '<hl-alert><span slot="header">Saved</span>Body<button slot="actions">Undo</button></hl-alert>',
     );
     expect(before.getBoundingClientRect().height).to.be.closeTo(upgraded.getBoundingClientRect().height, 4);
+  });
+
+  it('hides a dialog marked open, which upgrades into the top layer', async () => {
+    const { upgraded, before } = await render('<hl-dialog open label="Title"><p>Body</p></hl-dialog>');
+    expect((upgraded as components.DsDialog).open).to.equal(true);
+    expect(before.checkVisibility()).to.equal(false);
   });
 
   it('fails on shadow markup it has no light-DOM equivalent for', () => {

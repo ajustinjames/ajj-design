@@ -310,6 +310,142 @@ try {
     }
 
     // ------------------------------------------------------------------
+    // 2b. Batch 2B deterministic checks: popover, dialog, table, tabs
+    // ------------------------------------------------------------------
+    const base2bWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    const base2bDoc = await getListenerCounts(cdp, 'document', ['keydown']);
+    const baseSheets = await page.evaluate(() => document.adoptedStyleSheets.length);
+
+    // Popover: 500 closed instances add 0 global listeners; fallback positioning adds 1 scroll + 1 resize while open and 0 on hide/disconnect.
+    await page.evaluate(async (p) => {
+      const stage = document.getElementById('stage');
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 500; i += 1) {
+        const pop = document.createElement(`${p}-popover`);
+        pop.textContent = 'p';
+        frag.appendChild(pop);
+      }
+      stage.appendChild(frag);
+      await new Promise((r) => requestAnimationFrame(r));
+    }, pfx);
+
+    const closedPopWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    const closedPopDoc = await getListenerCounts(cdp, 'document', ['keydown']);
+    assert.equal(closedPopWin.scroll - base2bWin.scroll, 0, `${system}: 500 closed popovers added scroll listeners`);
+    assert.equal(closedPopWin.resize - base2bWin.resize, 0, `${system}: 500 closed popovers added resize listeners`);
+    assert.equal(closedPopDoc.keydown - base2bDoc.keydown, 0, `${system}: 500 closed popovers added keydown listeners`);
+
+    // Stub CSS.supports to false to exercise fallback positioning listener lifecycle
+    await page.evaluate(async (p) => {
+      const stage = document.getElementById('stage');
+      stage.innerHTML = '';
+      window.__origCssSupports = CSS.supports.bind(CSS);
+      CSS.supports = () => false;
+      const btn = document.createElement('button');
+      btn.id = 'pop-fb-anc';
+      const pop = document.createElement(`${p}-popover`);
+      pop.id = 'pop-fb';
+      pop.setAttribute('for', 'pop-fb-anc');
+      pop.textContent = 'Fallback';
+      stage.append(btn, pop);
+      pop.showPopover();
+      await new Promise((r) => requestAnimationFrame(r));
+    }, pfx);
+
+    const openPopWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    assert.equal(openPopWin.scroll - base2bWin.scroll, 1, `${system}: open fallback popover should attach 1 scroll listener`);
+    assert.equal(openPopWin.resize - base2bWin.resize, 1, `${system}: open fallback popover should attach 1 resize listener`);
+
+    await page.evaluate(async () => {
+      document.getElementById('pop-fb').hidePopover();
+      await new Promise((r) => requestAnimationFrame(r));
+    });
+    const afterPopHideWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    assert.equal(afterPopHideWin.scroll - base2bWin.scroll, 0, `${system}: hidden fallback popover leaked scroll listener`);
+    assert.equal(afterPopHideWin.resize - base2bWin.resize, 0, `${system}: hidden fallback popover leaked resize listener`);
+
+    // Remove while open -> 0 leaked listeners
+    await page.evaluate(async () => {
+      const pop = document.getElementById('pop-fb');
+      pop.showPopover();
+      await new Promise((r) => requestAnimationFrame(r));
+      pop.remove();
+      CSS.supports = window.__origCssSupports;
+      delete window.__origCssSupports;
+      document.getElementById('stage').innerHTML = '';
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    });
+    const afterPopRemoveWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    assert.equal(afterPopRemoveWin.scroll - base2bWin.scroll, 0, `${system}: disconnected open popover leaked scroll listener`);
+    assert.equal(afterPopRemoveWin.resize - base2bWin.resize, 0, `${system}: disconnected open popover leaked resize listener`);
+
+    // Dialog: 100 showModal/close cycles + disconnect while open leaves 0 global listeners and closed inner dialog
+    const disconnectedDialogOpen = await page.evaluate(async (p) => {
+      const stage = document.getElementById('stage');
+      for (let i = 0; i < 100; i += 1) {
+        const dlg = document.createElement(`${p}-dialog`);
+        dlg.setAttribute('label', 'Test');
+        dlg.textContent = 'Body';
+        stage.appendChild(dlg);
+        dlg.showModal();
+        dlg.close();
+        dlg.remove();
+      }
+      const openDlg = document.createElement(`${p}-dialog`);
+      openDlg.setAttribute('label', 'Open');
+      stage.appendChild(openDlg);
+      openDlg.showModal();
+      const inner = openDlg.shadowRoot.querySelector('dialog');
+      openDlg.remove();
+      const stillOpen = inner.open;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return stillOpen;
+    }, pfx);
+    assert.equal(disconnectedDialogOpen, false, `${system}: disconnecting an open dialog did not close its inner <dialog>`);
+
+    // Table: 500 instances grow document.adoptedStyleSheets by exactly 1 and self-heal after clear
+    const tableSheetResult = await page.evaluate(async (p) => {
+      const stage = document.getElementById('stage');
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 500; i += 1) {
+        const tbl = document.createElement(`${p}-table`);
+        tbl.innerHTML = '<table><tbody><tr><td>1</td></tr></tbody></table>';
+        frag.appendChild(tbl);
+      }
+      stage.appendChild(frag);
+      const after500 = document.adoptedStyleSheets.length;
+      stage.innerHTML = '';
+
+      document.adoptedStyleSheets = [];
+      const healTbl = document.createElement(`${p}-table`);
+      stage.appendChild(healTbl);
+      const afterHeal = document.adoptedStyleSheets.length;
+      healTbl.remove();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return { after500, afterHeal };
+    }, pfx);
+    assert.equal(tableSheetResult.after500 - baseSheets, 1, `${system}: 500 tables should adopt exactly 1 shared stylesheet`);
+    assert.equal(tableSheetResult.afterHeal, 1, `${system}: table did not re-adopt stylesheet after adoptedStyleSheets reset`);
+
+    // Tabs: mount/unmount 50 instances -> 0 global listeners
+    await page.evaluate(async (p) => {
+      const stage = document.getElementById('stage');
+      for (let i = 0; i < 50; i += 1) {
+        const tabs = document.createElement(`${p}-tabs`);
+        tabs.setAttribute('label', 'Sections');
+        tabs.innerHTML = '<button slot="tab" role="tab" aria-selected="true">A</button><div role="tabpanel">A</div>';
+        stage.appendChild(tabs);
+        tabs.remove();
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }, pfx);
+
+    for (const suffix of ['popover', 'dialog', 'table', 'tabs']) {
+      const live = await countLiveInstances(cdp, `${pfx}-${suffix}`);
+      assert.equal(live, 0, `${system}: ${live} leaked ${pfx}-${suffix} instances remained after GC`);
+    }
+
+    // ------------------------------------------------------------------
     // 3. Deterministic layout & style-recalc checks (batch, scroll, hover)
     // ------------------------------------------------------------------
     const beforeBatch = await getMetricMap(cdp);
