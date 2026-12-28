@@ -15,12 +15,13 @@ Sites that define the components in the browser, without Lit SSR, paint `hl-*` e
 - **Rules are ordered by their original specificity**, since `:where()` flattens it. `hl-btn` relies on this for its disabled state.
 - **Reflected defaults match when omitted.** `<hl-btn>` only gains `variant="default"` on upgrade, so that rule also matches `:not([variant])`.
 - **Hidden-until-opened entries (`hl-dialog`, `hl-popover`).** Elements that render nothing in page flow until opened emit a single `display: none` rule before upgrade rather than mapping shadow internals (`hl-dialog` unconditionally, including `<hl-dialog open>` which upgrades into the top layer; `hl-popover` only for `:not([popover])` so elements with a native `popover` attribute remain browser-managed before JS loads).
-- **Eleven components:** `hl-alert`, `hl-btn`, `hl-card`, `hl-dialog`, `hl-error-message`, `hl-helper-text`, `hl-input`, `hl-popover`, `hl-select`, `hl-table`, and `hl-tag`. Components whose visible layout lives inside their shadow root (such as `hl-toggle`, `hl-progress`, or `hl-tabs`, where a light-DOM flex-wrap approximation shifts overflowing tablists worse than no coverage) aren't covered.
+- **Fourteen components:** `hl-alert`, `hl-btn`, `hl-card`, `hl-dialog`, `hl-error-message`, `hl-helper-text`, `hl-input`, `hl-kbd`, `hl-pagination`, `hl-popover`, `hl-select`, `hl-skeleton`, `hl-table`, and `hl-tag`. Components whose visible layout lives inside their shadow root (such as `hl-toggle`, `hl-progress`, or `hl-tabs`, where a light-DOM flex-wrap approximation shifts overflowing tablists worse than no coverage) and dynamically mounted overlays (`hl-toast`) aren't covered.
 
 ## Learnings & Constraints
 
 - Internal shadow elements have no light-DOM equivalent. An unmapped shadow selector or a non-`:where()` `lightStyles` rule fails the build, so new internal markup can't be missed silently.
 - `hl-alert` with a slotted header or actions is a close match, not an exact one.
+- Sized `hl-skeleton` elements must pass `--hl-skeleton-width` / `--hl-skeleton-height` via inline `style` or CSS (not `width`/`height` attributes, which apply in `willUpdate`) to match from first paint.
 - The generator is a hardline build step rather than part of `scripts/build-components.mjs`, which counts as a change to every system at release time.
 
 ## Contract & Architecture

@@ -52,6 +52,22 @@ describe('inkline design constraints', () => {
         <div role="tabpanel">Visible</div>
         <div role="tabpanel" hidden>Hidden</div>
       </il-tabs>
+      <il-kbd><kbd>⌘K</kbd></il-kbd>
+      <il-skeleton shape="text"></il-skeleton>
+      <il-skeleton shape="block"></il-skeleton>
+      <il-skeleton shape="circle"></il-skeleton>
+      <il-toast tone="info" dismissible>
+        <span slot="header">Notice</span>
+        <span>Issue 42 updated.</span>
+        <button slot="dismiss" type="button" aria-label="Dismiss">×</button>
+      </il-toast>
+      <il-pagination label="Pages">
+        <button type="button" disabled>Prev</button>
+        <a href="#1" aria-current="page">1</a>
+        <a href="#2">2</a>
+        <span>…</span>
+        <button type="button">Next</button>
+      </il-pagination>
     </div>
   `;
 
@@ -168,13 +184,55 @@ describe('inkline design constraints', () => {
     expect(getComputedStyle(hiddenPanel).display).to.equal('none');
   });
 
-  it('every component with a transition disables it under prefers-reduced-motion', () => {
+  it('Batch 2C components honor Inkline rules, small caps, figures, square corners, and zero shadows', async () => {
+    const root = await fixture(samples());
+
+    // il-kbd: hairline border, square corners, zero shadow
+    const kbdHost = root.querySelector('il-kbd')!;
+    expect(getComputedStyle(kbdHost).borderTopLeftRadius).to.equal('0px');
+    expect(getComputedStyle(kbdHost).boxShadow).to.equal('none');
+    expect(getComputedStyle(kbdHost).borderTopWidth).to.equal('1px');
+
+    // il-skeleton: 0px radius on ALL 3 shapes (text, block, circle), zero shadow
+    for (const shape of ['text', 'block', 'circle']) {
+      const skel = root.querySelector(`il-skeleton[shape="${shape}"]`)!;
+      const s = getComputedStyle(skel);
+      expect(s.borderTopLeftRadius, `il-skeleton[shape="${shape}"]`).to.equal('0px');
+      expect(s.boxShadow, `il-skeleton[shape="${shape}"]`).to.equal('none');
+    }
+
+    // il-toast: double top rule, small-caps header, old-style figures, zero shadow, 0px radius
+    const toast = root.querySelector('il-toast')!;
+    const toastStyle = getComputedStyle(toast);
+    expect(toastStyle.borderTopStyle).to.equal('double');
+    expect(toastStyle.boxShadow).to.equal('none');
+    expect(toastStyle.borderTopLeftRadius).to.equal('0px');
+    expect(toastStyle.fontVariantNumeric).to.include('oldstyle-nums');
+    expect(toastStyle.fontVariantNumeric).to.include('proportional-nums');
+    const toastHeader = toast.querySelector('[slot="header"]')!;
+    expect(getComputedStyle(toastHeader).fontVariantCaps).to.equal('all-small-caps');
+    expect(getComputedStyle(toastHeader).textTransform).to.equal('none');
+
+    // il-pagination: small caps, lining tabular figures, active bottom border, zero shadow, 0px radius
+    const activePage = root.querySelector('il-pagination [aria-current="page"]')!;
+    const pageStyle = getComputedStyle(activePage);
+    expect(pageStyle.fontVariantCaps).to.equal('all-small-caps');
+    expect(pageStyle.textTransform).to.equal('none');
+    expect(pageStyle.fontVariantNumeric).to.include('lining-nums');
+    expect(pageStyle.fontVariantNumeric).to.include('tabular-nums');
+    expect(pageStyle.borderBottomWidth).to.equal('2px');
+    expect(pageStyle.borderBottomColor).to.not.equal('rgba(0, 0, 0, 0)');
+    expect(pageStyle.boxShadow).to.equal('none');
+    expect(pageStyle.borderTopLeftRadius).to.equal('0px');
+  });
+
+  it('every component with a transition or animation respects prefers-reduced-motion', () => {
     const offenders: string[] = [];
     for (const [name, value] of Object.entries(components)) {
       const styles = (value as { styles?: CSSResultGroup }).styles;
       if (!styles) continue;
       const cssText = [styles].flat(Infinity as 1).map(s => (s as CSSResult).cssText ?? '').join('\n');
-      if (/\btransition\s*:(?!\s*none)/.test(cssText) && !cssText.includes('prefers-reduced-motion')) {
+      if (/\b(?:transition|animation)\s*:(?!\s*none)/.test(cssText) && !cssText.includes('prefers-reduced-motion')) {
         offenders.push(name);
       }
     }
