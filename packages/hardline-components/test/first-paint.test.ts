@@ -39,6 +39,14 @@ const cases = [
   '<hl-popover popover="manual">Body</hl-popover>',
   `<hl-table>${table}</hl-table>`,
   `<hl-table density="compact" striped sticky-header>${table}</hl-table>`,
+  '<hl-kbd><kbd>Ctrl</kbd></hl-kbd>',
+  '<hl-kbd size="sm"><kbd>K</kbd></hl-kbd>',
+  '<hl-skeleton></hl-skeleton>',
+  '<hl-skeleton shape="block"></hl-skeleton>',
+  '<hl-skeleton shape="circle"></hl-skeleton>',
+  '<hl-skeleton style="--hl-skeleton-width:120px;--hl-skeleton-height:80px"></hl-skeleton>',
+  '<hl-pagination><button disabled>Prev</button><a href="#1">1</a><a href="#2" aria-current="page">2</a><span>…</span><a href="#9">9</a><a href="#3">Next</a></hl-pagination>',
+  '<hl-pagination size="sm"><a href="#1" aria-disabled="true">Prev</a><button aria-current="page">1</button><button>2</button></hl-pagination>',
 ];
 
 // Page CSS beats a component's shadow styles however weak its selector is.
@@ -92,8 +100,8 @@ describe('first-paint.css', () => {
   });
 
   async function render(markup: string, pageCss = '') {
-    sheet.textContent = firstPaintCss(undefinedEntries) + pageCss + pageCss.replaceAll('hl-', 'pre-');
-    host.innerHTML = markup + markup.replaceAll('hl-', 'pre-');
+    sheet.textContent = firstPaintCss(undefinedEntries) + pageCss + pageCss.replace(/(?<!-)hl-/g, 'pre-');
+    host.innerHTML = markup + markup.replace(/(<\/?)hl-/g, '$1pre-');
     const [upgraded, before] = host.children;
     await (upgraded as components.DsBtn).updateComplete;
     return { upgraded, before };

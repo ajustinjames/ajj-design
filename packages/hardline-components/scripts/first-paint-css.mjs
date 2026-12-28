@@ -147,9 +147,12 @@ export const firstPaintEntries = (components) => [
   { tag: 'hl-error-message', component: components.DsErrorMessage },
   { tag: 'hl-helper-text', component: components.DsHelperText },
   { tag: 'hl-input', component: components.DsInput },
+  { tag: 'hl-kbd', component: components.DsKbd },
+  { tag: 'hl-pagination', component: components.DsPagination, wrappers: { nav: {} } },
   // With a popover attribute in the markup, the browser already hides it.
   { tag: 'hl-popover', hidden: ':not([popover])' },
   { tag: 'hl-select', component: components.DsSelect },
+  { tag: 'hl-skeleton', component: components.DsSkeleton },
   { tag: 'hl-table', component: components.DsTable },
   { tag: 'hl-tag', component: components.DsTag },
 ];

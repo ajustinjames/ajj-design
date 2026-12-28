@@ -446,6 +446,47 @@ try {
     }
 
     // ------------------------------------------------------------------
+    // 2c. Batch 2C deterministic checks: kbd, skeleton, toast, pagination
+    // ------------------------------------------------------------------
+    const base2cWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    const base2cDoc = await getListenerCounts(cdp, 'document', ['keydown']);
+
+    await page.evaluate(async (p) => {
+      const stage = document.getElementById('stage');
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 50; i += 1) {
+        const kbd = document.createElement(`${p}-kbd`);
+        kbd.textContent = 'K';
+        const skel = document.createElement(`${p}-skeleton`);
+        skel.setAttribute('animated', '');
+        const toast = document.createElement(`${p}-toast`);
+        toast.setAttribute('dismissible', '');
+        toast.innerHTML = '<span slot="header">Saved</span>Done<button slot="dismiss">×</button>';
+        const pg = document.createElement(`${p}-pagination`);
+        pg.innerHTML = '<a href="#1" aria-current="page">1</a><a href="#2">2</a>';
+        frag.append(kbd, skel, toast, pg);
+      }
+      stage.appendChild(frag);
+      await new Promise((r) => requestAnimationFrame(r));
+    }, pfx);
+
+    const open2cWin = await getListenerCounts(cdp, 'window', ['scroll', 'resize']);
+    const open2cDoc = await getListenerCounts(cdp, 'document', ['keydown']);
+    assert.equal(open2cWin.scroll - base2cWin.scroll, 0, `${system}: Batch 2C components added scroll listeners`);
+    assert.equal(open2cWin.resize - base2cWin.resize, 0, `${system}: Batch 2C components added resize listeners`);
+    assert.equal(open2cDoc.keydown - base2cDoc.keydown, 0, `${system}: Batch 2C components added keydown listeners`);
+
+    await page.evaluate(async () => {
+      document.getElementById('stage').innerHTML = '';
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    });
+
+    for (const suffix of ['kbd', 'skeleton', 'toast', 'pagination']) {
+      const live = await countLiveInstances(cdp, `${pfx}-${suffix}`);
+      assert.equal(live, 0, `${system}: ${live} leaked ${pfx}-${suffix} instances remained after GC`);
+    }
+
+    // ------------------------------------------------------------------
     // 3. Deterministic layout & style-recalc checks (batch, scroll, hover)
     // ------------------------------------------------------------------
     const beforeBatch = await getMetricMap(cdp);

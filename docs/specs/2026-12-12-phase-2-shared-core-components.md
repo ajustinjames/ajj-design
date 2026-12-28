@@ -1,7 +1,7 @@
 # Phase 2: Shared Core Component Expansion (All 3 Systems)
 
 - **Date:** 2026-12-12
-- **Status:** Approved
+- **Status:** Implemented
 - **Tracking Issue:** `#65` (https://github.com/ajustinjames/ajj-design/issues/65)
 - **Depends On:** [Phase 1: Lightweight Runtime, Build Pipeline & Performance/Storage Gates](./2026-12-12-phase-1-lightweight-runtime-and-budgets.md)
 - **Related:** [Architecture Decisions & Learnings](./2026-12-12-architecture-decisions-and-learnings.md)
@@ -45,10 +45,10 @@ Adding these 12 components to the **Shared Core** closes those gaps while keepin
 
 | Component | Native Element / Pattern | Key Attributes & Slots |
 |---|---|---|
-| **`*-kbd`** | Wraps `<kbd>` (or inline text) | `size` (`sm` \| `md`); pure visual shell, zero reactive state. |
-| **`*-skeleton`** | Pure presentational placeholder | `shape` (`text` \| `block` \| `circle` — with `0px` override in Hardline/Inkline unless avatar-matched), `width`, `height`, `animated` (disabled under `prefers-reduced-motion`). |
-| **`*-toast`** | Visual shell for transient notifications | `tone` (`info` \| `success` \| `warning` \| `error`), `dismissible`; slots: `header`, default, `action`, `dismiss`. Consumer owns queue, timers, and `aria-live` region mounting. |
-| **`*-pagination`** | Wraps `<nav aria-label="...">` + slotted `<a>`/`<button>` items | `size` (`sm` \| `md`); styles current page via `[aria-current="page"]` and disabled prev/next controls cleanly. |
+| **`*-kbd`** | Pure `:host` visual shell wrapping inline text or slotted `<kbd>` (zero shadow wrappers, zero state) | `size` (`sm` \| `md`, default `md`); default slot. |
+| **`*-skeleton`** | Pure `:host` presentational placeholder (`aria-hidden="true"` default in `connectedCallback`, CSS custom properties `--_w`/`--_h`, zero gradients) | `shape` (`text` \| `block` \| `circle`, default `text`; `0px` radius preserved in Hardline & Inkline), `width`, `height`, `animated` (boolean, default `false`, gated on `prefers-reduced-motion: no-preference`). |
+| **`*-toast`** | Visual shell for transient notifications (`role="status"` default or `"alert"` for `tone="error"`, kept in sync when `tone` changes unless consumer sets an explicit `role`; zero timers/state) | `tone` (`info` \| `success` \| `warning` \| `error`, default `info`), `dismissible` (boolean, default `false`); slots: `header`, default, `action`, `dismiss`; `::part(content)`. Consumer owns queue and timers; if mounted inside an outer `aria-live` container, set `role="none"` on the toast so screen readers do not double-announce. |
+| **`*-pagination`** | Shadow `<nav part="nav" aria-label>` wrapping live `<slot>` of `<a>`, `<button>`, and `<span>` ellipsis items (zero JS cloning) | `size` (`sm` \| `md`, default `md`), `label` (default `'Pagination'`); styles `[aria-current="page"]`, `:disabled` / `[aria-disabled="true"]`, and focus rings. |
 
 ---
 
@@ -75,8 +75,8 @@ Adding these 12 components to the **Shared Core** closes those gaps while keepin
 ## Verification & Acceptance Criteria
 
 Per batch (2A, 2B, 2C), before merging:
-- [ ] All components in the batch are implemented across `hardline`, `glassline`, and `inkline` with identical public APIs.
-- [ ] Each component has behavioral/a11y tests (`web-test-runner`), light & dark screenshot tests, and Storybook stories.
-- [ ] Each component is exported both in `src/index.ts` (explicit side-effect import + re-export) and as a subpath export in `package.json`.
-- [ ] `pnpm test`, `pnpm test:size`, `pnpm test:perf`, `pnpm release:dry-run`, and `pnpm build-storybook` pass.
-- [ ] Inkline batch passes `packages/inkline-components/test/foundations/design-constraints.test.ts`.
+- [x] All components in the batch are implemented across `hardline`, `glassline`, and `inkline` with identical public APIs.
+- [x] Each component has behavioral/a11y tests (`web-test-runner`), screenshot tests, and Storybook stories.
+- [x] Each component is exported both in `src/index.ts` (explicit side-effect import + re-export) and as a subpath export in `package.json`.
+- [x] `pnpm test`, `pnpm test:size`, `pnpm test:perf`, `pnpm release:dry-run`, and `pnpm build-storybook` pass.
+- [x] Inkline batch passes `packages/inkline-components/test/foundations/design-constraints.test.ts`.

@@ -30,6 +30,10 @@ import './ds-dialog/ds-dialog.js';
 import './ds-popover/ds-popover.js';
 import './ds-table/ds-table.js';
 import './ds-tabs/ds-tabs.js';
+import './ds-kbd/ds-kbd.js';
+import './ds-pagination/ds-pagination.js';
+import './ds-skeleton/ds-skeleton.js';
+import './ds-toast/ds-toast.js';
 
 export * from './ds-card/ds-card.js';
 export * from './ds-label/ds-label.js';
@@ -61,3 +65,7 @@ export * from './ds-dialog/ds-dialog.js';
 export * from './ds-popover/ds-popover.js';
 export * from './ds-table/ds-table.js';
 export * from './ds-tabs/ds-tabs.js';
+export * from './ds-kbd/ds-kbd.js';
+export * from './ds-pagination/ds-pagination.js';
+export * from './ds-skeleton/ds-skeleton.js';
+export * from './ds-toast/ds-toast.js';
