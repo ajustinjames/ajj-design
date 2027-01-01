@@ -31,12 +31,12 @@
     "release:launch": "node scripts/release-launch.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@storybook/web-components": "^11.0.3",
-    "@storybook/web-components-vite": "^11.0.3",
+    "@playwright/test": "^1.66.1",
+    "@storybook/web-components": "^11.1.0",
+    "@storybook/web-components-vite": "^11.1.0",
     "esbuild": "^0.28.2",
-    "rolldown": "^1.4.0",
+    "rolldown": "^1.6.0",
     "storybook": "^11.0.3",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
